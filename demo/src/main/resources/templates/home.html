@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Inicio')}"></head>
+<body>
+    <div th:replace="~{layout :: navbar}"></div>
+    <div class="container mt-4">
+        <div class="p-5 mb-4 bg-light rounded-3 text-center">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="bi bi-heart-pulse-fill"></i> Veterinaria Castillon
+            </h1>
+            <p class="lead">Sistema de Gestion Veterinaria</p>
+            <p class="text-muted">Bienvenido, <span sec:authentication="name">usuario</span></p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-people fs-1 text-primary"></i>
+                        <h5 class="mt-3">Gestion de Personas</h5>
+                        <p class="text-muted">Administra el registro de personas: clientes, personal y proveedores.</p>
+                        <a th:href="@{/personas}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle"></i> Ir a Personas
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 border-success">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-box-seam fs-1 text-success"></i>
+                        <h5 class="mt-3">Gestion de Productos</h5>
+                        <p class="text-muted">Administra medicamentos, vacunas, antiparasitarios y demas productos.</p>
+                        <a th:href="@{/productos}" class="btn btn-success">
+                            <i class="bi bi-arrow-right-circle"></i> Ir a Productos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{layout :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

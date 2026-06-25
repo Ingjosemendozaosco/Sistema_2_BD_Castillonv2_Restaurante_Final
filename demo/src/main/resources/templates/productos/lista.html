@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Lista de Productos')}"></head>
+<body>
+    <div th:replace="~{layout :: navbar}"></div>
+    <div class="container mt-4">
+        <!-- Mensaje de exito -->
+        <div th:if="${msgExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> <span th:text="${msgExito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3><i class="bi bi-box-seam"></i> Lista de Productos</h3>
+            <a th:href="@{/productos/nuevo}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Nuevo Producto
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-success">
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th>Categoria</th>
+                        <th>Unidad</th>
+                        <th>Precio Unit.</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p, stat : ${productos}">
+                        <td th:text="${stat.count}"></td>
+                        <td th:text="${p.nomproducto}"></td>
+                        <td th:text="${p.categoria != null ? p.categoria.nomcategoria : '-'}"></td>
+                        <td th:text="${p.unidadMedida != null ? p.unidadMedida.nomunidadMedida : '-'}"></td>
+                        <td th:text="${p.precioUnitario != null ? #numbers.formatCurrency(p.precioUnitario) : '-'}"></td>
+                        <td th:text="${p.stockActual != null ? p.stockActual : '-'}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${p.estado == '1'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${p.estado == '1'} ? 'Activo' : 'Inactivo'"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/productos/editar/{id}(id=${p.idproducto})}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a th:href="@{/productos/eliminar/{id}(id=${p.idproducto})}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Seguro que desea desactivar este producto?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(productos)}">
+                        <td colspan="8" class="text-center text-muted">No hay productos registrados</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div th:replace="~{layout :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

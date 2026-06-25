@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Registro de Usuario')}"></head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-8 col-lg-7">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="bi bi-person-plus"></i> Registro de Nuevo Usuario</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Mensajes -->
+                        <div th:if="${msgError}" class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> <span th:text="${msgError}"></span>
+                        </div>
+
+                        <form th:action="@{/registro}" th:object="${registroDTO}" method="post">
+                            <!-- Datos personales -->
+                            <h5 class="text-primary mb-3"><i class="bi bi-person-vcard"></i> Datos Personales</h5>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Nombres *</label>
+                                    <input type="text" class="form-control" th:field="*{nombre}" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Apellido Paterno *</label>
+                                    <input type="text" class="form-control" th:field="*{apePaterno}" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('apePaterno')}" th:errors="*{apePaterno}"></div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Apellido Materno *</label>
+                                    <input type="text" class="form-control" th:field="*{apeMaterno}" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('apeMaterno')}" th:errors="*{apeMaterno}"></div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">DNI * (8 digitos)</label>
+                                    <input type="text" class="form-control" th:field="*{dni}" maxlength="8" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}"></div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Fecha Nacimiento</label>
+                                    <input type="date" class="form-control" th:field="*{fechnac}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Genero</label>
+                                    <select class="form-select" th:field="*{genero}">
+                                        <option value="">-- Seleccionar --</option>
+                                        <option value="M">Masculino</option>
+                                        <option value="F">Femenino</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Estado Civil</label>
+                                    <select class="form-select" th:field="*{estCivil}">
+                                        <option value="">-- Seleccionar --</option>
+                                        <option value="S">Soltero</option>
+                                        <option value="C">Casado</option>
+                                        <option value="D">Divorciado</option>
+                                        <option value="V">Viudo</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Celular</label>
+                                    <input type="text" class="form-control" th:field="*{celular}" maxlength="10">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Correo</label>
+                                    <input type="email" class="form-control" th:field="*{correo}">
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Distrito</label>
+                                    <select class="form-select" th:field="*{iddistrito}">
+                                        <option value="">-- Seleccionar --</option>
+                                        <option th:each="d : ${distritos}"
+                                                th:value="${d.iddistrito}"
+                                                th:text="${d.nomdistrito}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Direccion</label>
+                                <input type="text" class="form-control" th:field="*{direccion}">
+                            </div>
+
+                            <hr>
+
+                            <!-- Datos de acceso -->
+                            <h5 class="text-primary mb-3"><i class="bi bi-shield-lock"></i> Datos de Acceso</h5>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Usuario *</label>
+                                    <input type="text" class="form-control" th:field="*{logeo}" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('logeo')}" th:errors="*{logeo}"></div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Clave *</label>
+                                    <input type="password" class="form-control" th:field="*{clave}" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('clave')}" th:errors="*{clave}"></div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Tipo de Acceso *</label>
+                                    <select class="form-select" th:field="*{idtipoAcceso}" required>
+                                        <option value="">-- Seleccionar --</option>
+                                        <option th:each="ta : ${tiposAcceso}"
+                                                th:value="${ta.idtipoAcceso}"
+                                                th:text="${ta.nomtipoAcceso}"></option>
+                                    </select>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('idtipoAcceso')}" th:errors="*{idtipoAcceso}"></div>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <a th:href="@{/login}" class="btn btn-outline-secondary me-2">
+                                    <i class="bi bi-arrow-left"></i> Volver
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-person-check"></i> Registrarse
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
