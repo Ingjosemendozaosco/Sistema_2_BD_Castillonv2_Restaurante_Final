@@ -42,27 +42,26 @@ public class TokenService {
 		Integer tokens = usuario.getTokens();
 		if (tokens == null || tokens <= 0) {
 			throw new IllegalStateException("No tienes tokens disponibles. Vuelve en "
-					+ minutosParaRecarga(usuario) + " minutos.");
+					+ (segundosParaRecarga(usuario) / 60) + " minutos.");
 		}
 
 		usuario.setTokens(tokens - 1);
 		usuarioRepository.save(usuario);
 	}
 
-	/** Calcula cuantos minutos faltan para la recarga. */
-	public long minutosParaRecarga(Usuario usuario) {
+	/** Calcula cuantos segundos faltan para la recarga. */
+	public long segundosParaRecarga(Usuario usuario) {
 		if (usuario.getUltimaRecargaTokens() == null) {
 			return 0;
 		}
-		long transcurridas = ChronoUnit.HOURS.between(usuario.getUltimaRecargaTokens(), LocalDateTime.now());
-		long restantes = HORAS_RECARGA - transcurridas;
+		long segundosTranscurridos = ChronoUnit.SECONDS.between(
+				usuario.getUltimaRecargaTokens(), LocalDateTime.now());
+		long segundosTotales = HORAS_RECARGA * 3600L;
+		long restantes = segundosTotales - segundosTranscurridos;
 		if (restantes <= 0) {
 			return 0;
 		}
-		long minutosTranscurridos = ChronoUnit.MINUTES.between(
-				usuario.getUltimaRecargaTokens(), LocalDateTime.now());
-		long minutosTotales = HORAS_RECARGA * 60L;
-		return minutosTotales - minutosTranscurridos;
+		return restantes;
 	}
 
 	/** Recarga los tokens si ya pasaron las HORAS_RECARGA desde la ultima recarga. */

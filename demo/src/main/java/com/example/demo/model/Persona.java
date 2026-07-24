@@ -1,7 +1,6 @@
 package com.example.demo.model;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,9 +11,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Pattern;
+
 
 @Entity
-@Table(name = "PERSONA")
+@Table(name = "persona")
 public class Persona {
 
 	@Id
@@ -26,54 +29,41 @@ public class Persona {
 	@JoinColumn(name = "IDDISTRITO", referencedColumnName = "IDDISTRITO")
 	private Distrito distrito;
 
-	@Column(name = "NOMBRE", length = 30)
+	@Column(name = "NOMBRES", length = 80)
+	@NotBlank(message = "El nombre es obligatorio")
+	@Pattern(regexp = "^[\\p{L} ]+$", message = "El nombre no debe contener numeros ni caracteres especiales")
 	private String nombre;
 
-	@Column(name = "APE_PATERNO", length = 30)
+	@Column(name = "APEPATERNO", length = 70)
+	@NotBlank(message = "El apellido paterno es obligatorio")
+	@Pattern(regexp = "^[\\p{L} ]+$", message = "El apellido paterno no debe contener numeros ni caracteres especiales")
 	private String apePaterno;
 
-	@Column(name = "APE_MATERNO", length = 30)
+	@Column(name = "APEMATERNO", length = 70)
+	@NotBlank(message = "El apellido materno es obligatorio")
+	@Pattern(regexp = "^[\\p{L} ]+$", message = "El apellido materno no debe contener numeros ni caracteres especiales")
 	private String apeMaterno;
-
-	@Column(name = "FECHNAC")
-	private LocalDate fechnac;
-
-	@Column(name = "DIRECCION", length = 120)
-	private String direccion;
-
-	@Column(name = "DNI", length = 8)
-	private String dni;
-
-	@Column(name = "GENERO", length = 1)
-	private String genero;
-
-	@Column(name = "CELULAR", length = 10)
-	private String celular;
-
-	@Column(name = "CORREO", length = 30)
-	private String correo;
 
 	@Column(name = "EST_CIVIL", length = 2)
 	private String estCivil;
 
-	// ===== Campos de auditoria (comunes a casi todas las tablas) =====
-	@Column(name = "USUCRE", length = 30)
-	private String usucre;
+	@Column(name = "DNI", length = 8)
+	@Pattern(regexp = "^(|\\d{8})$", message = "El DNI debe contener exactamente 8 numeros")
+	private String dni;
 
-	@Column(name = "PCCRE", length = 30)
-	private String pccre;
+	@Column(name = "DIRECCION", length = 90)
+	private String direccion;
 
-	@Column(name = "FECCRE")
-	private LocalDateTime feccre;
+	@Column(name = "CELULAR", length = 15)
+	@Pattern(regexp = "^(|\\d{9,15})$", message = "El celular debe contener solo numeros")
+	private String celular;
 
-	@Column(name = "USUMOD", length = 30)
-	private String usumod;
+	@Column(name = "FECNAC")
+	@PastOrPresent(message = "La fecha de nacimiento no puede ser futura")
+	private LocalDate fechnac;
 
-	@Column(name = "PCMOD", length = 30)
-	private String pcmod;
-
-	@Column(name = "FECMOD")
-	private LocalDateTime fecmod;
+	@Column(name = "CORREO", length = 80)
+	private String correo;
 
 	@Column(name = "ESTADO", length = 1)
 	private String estado;
@@ -121,20 +111,12 @@ public class Persona {
 		this.apeMaterno = apeMaterno;
 	}
 
-	public LocalDate getFechnac() {
-		return fechnac;
+	public String getEstCivil() {
+		return estCivil;
 	}
 
-	public void setFechnac(LocalDate fechnac) {
-		this.fechnac = fechnac;
-	}
-
-	public String getDireccion() {
-		return direccion;
-	}
-
-	public void setDireccion(String direccion) {
-		this.direccion = direccion;
+	public void setEstCivil(String estCivil) {
+		this.estCivil = estCivil;
 	}
 
 	public String getDni() {
@@ -145,12 +127,12 @@ public class Persona {
 		this.dni = dni;
 	}
 
-	public String getGenero() {
-		return genero;
+	public String getDireccion() {
+		return direccion;
 	}
 
-	public void setGenero(String genero) {
-		this.genero = genero;
+	public void setDireccion(String direccion) {
+		this.direccion = direccion;
 	}
 
 	public String getCelular() {
@@ -161,68 +143,20 @@ public class Persona {
 		this.celular = celular;
 	}
 
+	public LocalDate getFechnac() {
+		return fechnac;
+	}
+
+	public void setFechnac(LocalDate fechnac) {
+		this.fechnac = fechnac;
+	}
+
 	public String getCorreo() {
 		return correo;
 	}
 
 	public void setCorreo(String correo) {
 		this.correo = correo;
-	}
-
-	public String getEstCivil() {
-		return estCivil;
-	}
-
-	public void setEstCivil(String estCivil) {
-		this.estCivil = estCivil;
-	}
-
-	public String getUsucre() {
-		return usucre;
-	}
-
-	public void setUsucre(String usucre) {
-		this.usucre = usucre;
-	}
-
-	public String getPccre() {
-		return pccre;
-	}
-
-	public void setPccre(String pccre) {
-		this.pccre = pccre;
-	}
-
-	public LocalDateTime getFeccre() {
-		return feccre;
-	}
-
-	public void setFeccre(LocalDateTime feccre) {
-		this.feccre = feccre;
-	}
-
-	public String getUsumod() {
-		return usumod;
-	}
-
-	public void setUsumod(String usumod) {
-		this.usumod = usumod;
-	}
-
-	public String getPcmod() {
-		return pcmod;
-	}
-
-	public void setPcmod(String pcmod) {
-		this.pcmod = pcmod;
-	}
-
-	public LocalDateTime getFecmod() {
-		return fecmod;
-	}
-
-	public void setFecmod(LocalDateTime fecmod) {
-		this.fecmod = fecmod;
 	}
 
 	public String getEstado() {

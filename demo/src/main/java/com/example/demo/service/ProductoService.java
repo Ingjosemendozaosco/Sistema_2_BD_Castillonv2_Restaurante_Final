@@ -1,6 +1,6 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -25,7 +25,9 @@ public class ProductoService {
 	}
 
 	public List<Producto> listarTodos() {
-		return productoRepository.findAll();
+		List<Producto> lista = productoRepository.findAll();
+		lista.sort(Comparator.comparing(Producto::getIdproducto).reversed());
+		return lista;
 	}
 
 	public Producto buscarPorId(Integer id) {
@@ -37,13 +39,11 @@ public class ProductoService {
 		if (producto.getEstado() == null) {
 			producto.setEstado("1");
 		}
-		producto.setFeccre(LocalDateTime.now());
 		return productoRepository.save(producto);
 	}
 
 	@Transactional
 	public Producto actualizar(Producto producto) {
-		producto.setFecmod(LocalDateTime.now());
 		return productoRepository.save(producto);
 	}
 
@@ -53,7 +53,16 @@ public class ProductoService {
 		Producto producto = productoRepository.findById(id).orElse(null);
 		if (producto != null) {
 			producto.setEstado("0");
-			producto.setFecmod(LocalDateTime.now());
+			productoRepository.save(producto);
+		}
+	}
+
+	/** Activacion logica: cambia ESTADO a '1'. */
+	@Transactional
+	public void activar(Integer id) {
+		Producto producto = productoRepository.findById(id).orElse(null);
+		if (producto != null) {
+			producto.setEstado("1");
 			productoRepository.save(producto);
 		}
 	}

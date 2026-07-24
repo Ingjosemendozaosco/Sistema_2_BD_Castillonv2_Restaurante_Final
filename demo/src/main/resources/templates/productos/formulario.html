@@ -1,88 +1,172 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{layout :: head('Formulario de Producto')}"></head>
-<body>
-    <div th:replace="~{layout :: navbar}"></div>
-    <div class="container mt-4">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-7">
-                <div class="card shadow">
-                    <div class="card-header bg-success text-white">
-                        <h4 class="mb-0">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('Formulario - Producto')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <div class="admin-carousel-bg">
+        <div class="bg-dark-carousel" style="height: 100%; background-image: url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.4);"></div>
+        <div class="bg-light-carousel" style="display: none; height: 100%; background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.7);"></div>
+    </div>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('productos', 'crud')}"></aside>
+
+        <!-- ====== Contenido ====== -->
+        <main class="admin-content">
+            <div class="admin-content-inner admin-content-overlay">
+
+                <!-- Encabezado -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-center mb-3 gap-2">
+                    <a th:href="@{/productos}" class="btn btn-outline-light rounded-pill">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                    <div>
+                        <h2 class="fw-bold mb-0" style="color: var(--gold);">
                             <span th:if="${esNuevo}"><i class="bi bi-plus-circle"></i> Nuevo Producto</span>
                             <span th:unless="${esNuevo}"><i class="bi bi-pencil-square"></i> Editar Producto</span>
-                        </h4>
+                        </h2>
+                        <p style="color: rgba(255,255,245,0.6); margin-bottom: 0;">Complete los campos del formulario</p>
                     </div>
-                    <div class="card-body p-4">
-                        <form th:action="${esNuevo} ? @{/productos/guardar} : @{/productos/actualizar}"
-                              th:object="${producto}" method="post">
+                </div>
 
-                            <div class="row">
-                                <div class="col-md-8 mb-3">
-                                    <label class="form-label">Nombre del Producto *</label>
-                                    <input type="text" class="form-control" th:field="*{nomproducto}" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Categoria *</label>
-                                    <select class="form-select" th:field="*{categoria.idcategoria}" required>
-                                        <option value="">-- Seleccionar --</option>
-                                        <option th:each="c : ${categorias}"
-                                                th:value="${c.idcategoria}"
-                                                th:text="${c.nomcategoria}"></option>
-                                    </select>
-                                </div>
-                            </div>
+                <!-- Formulario -->
+                <form th:action="${esNuevo} ? @{/productos/guardar} : @{/productos/actualizar}"
+                      th:object="${producto}" method="post" id="productoForm">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" th:if="${not esNuevo}" th:field="*{idproducto}"/>
 
-                            <div class="mb-3">
-                                <label class="form-label">Descripcion</label>
-                                <textarea class="form-control" th:field="*{descripcion}" rows="2"></textarea>
-                            </div>
+                    <!-- Alerta de nombre duplicado -->
+                    <div id="nombreAlert" class="alert alert-warning d-none rounded-pill py-2 px-3 mb-3" style="background: rgba(255,193,7,0.15); border: 1px solid rgba(255,193,7,0.3); color: #ffc107;">
+                        <i class="bi bi-exclamation-triangle"></i> <span id="nombreAlertMsg">Ya existe un producto con ese nombre.</span>
+                    </div>
 
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Precio Unitario *</label>
-                                    <input type="number" class="form-control" th:field="*{precioUnitario}"
-                                           step="0.01" min="0" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Stock Actual</label>
-                                    <input type="number" class="form-control" th:field="*{stockActual}" min="0">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Unidad de Medida</label>
-                                    <select class="form-select" th:field="*{unidadMedida.idunidadMedida}">
-                                        <option value="">-- Seleccionar --</option>
-                                        <option th:each="u : ${unidades}"
-                                                th:value="${u.idunidadMedida}"
-                                                th:text="${u.nomunidadMedida}"></option>
-                                    </select>
-                                </div>
-                            </div>
+                    <!-- Datos del producto -->
+                    <h6 class="fw-bold mb-3" style="color: var(--gold);"><i class="bi bi-box-seam"></i> Datos del Producto</h6>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Nombre del Producto <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{nomproducto}" required
+                                   placeholder="Ej: Lomo Saltado" id="nombreProducto"
+                                   th:attr="data-id=${producto.idproducto}">
+                            <div class="invalid-feedback">El nombre ya existe en la base de datos.</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Categoria <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{categoria.idcategoria}" required>
+                                <option value="">-- Seleccionar --</option>
+                                <option th:each="c : ${categorias}"
+                                        th:value="${c.idcategoria}"
+                                        th:text="${c.nomcategoria}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: rgba(255,255,245,0.85);">Descripcion</label>
+                        <textarea class="form-control" th:field="*{descripcion}" rows="2"
+                                  placeholder="Descripcion del producto..."></textarea>
+                    </div>
 
-                            <div class="mb-3">
-                                <label class="form-label">Estado</label>
-                                <select class="form-select" th:field="*{estado}">
-                                    <option value="1">Activo</option>
-                                    <option value="0">Inactivo</option>
-                                </select>
-                            </div>
+                    <hr style="border-color: rgba(212,175,55,0.15);">
 
-                            <div class="text-end">
-                                <a th:href="@{/productos}" class="btn btn-outline-secondary me-2">
-                                    <i class="bi bi-arrow-left"></i> Cancelar
-                                </a>
-                                <button type="submit" class="btn btn-success">
-                                    <i class="bi bi-check-circle"></i>
-                                    <span th:text="${esNuevo} ? 'Guardar' : 'Actualizar'">Guardar</span>
-                                </button>
+                    <!-- Precio y Marca -->
+                    <h6 class="fw-bold mb-3" style="color: var(--gold);"><i class="bi bi-cash-stack"></i> Precio y Marca</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Precio Unitario <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">S/</span>
+                                <input type="number" class="form-control" th:field="*{precioUnitario}"
+                                       step="0.01" min="0" max="1000" required placeholder="0.00"
+                                       id="precioProducto"
+                                       oninput="validarPrecio(this)">
                             </div>
-                        </form>
+                            <div class="invalid-feedback">El precio no puede superar los S/ 1,000.00</div>
+                            <small id="precioHelp" style="color: rgba(255,255,245,0.4);">Maximo S/ 1,000.00</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Marca</label>
+                            <input type="text" class="form-control" th:field="*{marca}"
+                                   placeholder="Ej: Casa del Sabor, Don Curioso, etc.">
+                        </div>
+                        <div class="col-md-4 mb-3" th:if="${not esNuevo}">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Estado</label>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="estadoCheckbox"
+                                       th:checked="${producto.estado == '1'}"
+                                       onchange="document.getElementById('estadoHidden').value = this.checked ? '1' : '0'">
+                                <label class="form-check-label" for="estadoCheckbox" style="color: rgba(255,255,245,0.85);">
+                                    Producto Activo
+                                </label>
+                                <input type="hidden" id="estadoHidden" th:field="*{estado}"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="border-color: rgba(212,175,55,0.15);">
+
+                    <div class="row align-items-end">
+                        <div class="col-md-12 mb-3 text-end">
+                            <a th:href="@{/productos}" class="btn btn-outline-light rounded-pill me-2">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success rounded-pill px-4">
+                                <i class="bi bi-check-circle"></i>
+                                <span th:text="${esNuevo} ? 'Guardar' : 'Actualizar'">Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
                     </div>
                 </div>
             </div>
-        </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto Restaurante &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
     </div>
-    <div th:replace="~{layout :: footer}"></div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+<script>
+    var productoId = document.getElementById('nombreProducto')?.getAttribute('data-id');
+    var nombreInput = document.getElementById('nombreProducto');
+    var precioInput = document.getElementById('precioProducto');
+    var nombreAlert = document.getElementById('nombreAlert');
+
+    function validarPrecio(el) {
+        var val = parseFloat(el.value);
+        if (val > 1000) {
+            el.classList.add('is-invalid');
+        } else {
+            el.classList.remove('is-invalid');
+        }
+    }
+
+    if (nombreInput) {
+        var timeoutId;
+        nombreInput.addEventListener('input', function () {
+            clearTimeout(timeoutId);
+            var nombre = this.value.trim();
+            if (nombre.length < 2) { nombreAlert.classList.add('d-none'); return; }
+            timeoutId = setTimeout(function () {
+                fetch('/productos/check-nombre?nombre=' + encodeURIComponent(nombre) + '&id=' + (productoId || ''))
+                    .then(function (r) { return r.json(); })
+                    .then(function (existe) {
+                        if (existe) {
+                            nombreAlert.classList.remove('d-none');
+                        } else {
+                            nombreAlert.classList.add('d-none');
+                        }
+                    });
+            }, 400);
+        });
+    }
+</script>
 </body>
 </html>

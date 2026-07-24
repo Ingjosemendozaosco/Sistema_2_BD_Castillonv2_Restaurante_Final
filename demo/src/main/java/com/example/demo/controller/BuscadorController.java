@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.model.Persona;
+import com.example.demo.model.Producto;
 import com.example.demo.model.Usuario;
 import com.example.demo.repository.PersonaRepository;
+import com.example.demo.repository.ProductoRepository;
 import com.example.demo.repository.UsuarioRepository;
 import com.example.demo.service.TokenService;
 
@@ -22,13 +24,16 @@ import com.example.demo.service.TokenService;
 public class BuscadorController {
 
 	private final PersonaRepository personaRepository;
+	private final ProductoRepository productoRepository;
 	private final UsuarioRepository usuarioRepository;
 	private final TokenService tokenService;
 
 	public BuscadorController(PersonaRepository personaRepository,
+			ProductoRepository productoRepository,
 			UsuarioRepository usuarioRepository,
 			TokenService tokenService) {
 		this.personaRepository = personaRepository;
+		this.productoRepository = productoRepository;
 		this.usuarioRepository = usuarioRepository;
 		this.tokenService = tokenService;
 	}
@@ -39,16 +44,24 @@ public class BuscadorController {
 		if (usuario != null) {
 			int tokens = tokenService.obtenerTokens(usuario);
 			model.addAttribute("tokens", tokens);
-			model.addAttribute("minutosRecarga", tokenService.minutosParaRecarga(usuario));
+			if (tokens == 0) {
+				model.addAttribute("segundosRecarga", tokenService.segundosParaRecarga(usuario));
+			} else {
+				model.addAttribute("segundosRecarga", 0L);
+			}
 		}
 		return "buscador";
 	}
 
-	@PostMapping
-	public String buscar(@RequestParam("q") String q,
+	/** Busqueda de personas (apartado 1). */
+	@PostMapping("/personas")
+	public String buscarPersonas(@RequestParam("q") String q,
 			Authentication authentication,
-			Model model,
 			RedirectAttributes redirect) {
+
+		if (q == null || q.trim().isEmpty()) {
+			return "redirect:/buscador";
+		}
 
 		Usuario usuario = usuarioRepository.findByLogeo(authentication.getName()).orElse(null);
 
@@ -61,15 +74,45 @@ public class BuscadorController {
 
 		List<Persona> resultados = personaRepository.buscar(q.trim());
 
-		model.addAttribute("q", q);
-		model.addAttribute("resultados", resultados);
-		model.addAttribute("tokens", tokenService.obtenerTokens(usuario));
-		model.addAttribute("minutosRecarga", tokenService.minutosParaRecarga(usuario));
+		redirect.addFlashAttribute("qPersonas", q);
+		redirect.addFlashAttribute("resultadosPersonas", resultados);
 
 		if (resultados.isEmpty()) {
-			model.addAttribute("msgInfo", "No se encontraron personas con: " + q);
+			redirect.addFlashAttribute("msgInfo", "No se encontraron personas con: " + q);
 		}
 
-		return "buscador";
+		return "redirect:/buscador";
 	}
+
+	/** Busqueda de productos (apartado 2). */
+	@PostMapping("/productos")
+	public String buscarProductos(@RequestParam("q") String q,
+			Authentication authentication,
+			RedirectAttributes redirect) {
+
+		if (q == null || q.trim().isEmpty()) {
+			return "redirect:/buscador";
+		}
+
+		Usuario usuario = usuarioRepository.findByLogeo(authentication.getName()).orElse(null);
+
+		try {
+			tokenService.gastarToken(usuario);
+		} catch (IllegalStateException e) {
+			redirect.addFlashAttribute("msgError", e.getMessage());
+			return "redirect:/buscador";
+		}
+
+		List<Producto> resultados = productoRepository.buscar(q.trim());
+
+		redirect.addFlashAttribute("qProductos", q);
+		redirect.addFlashAttribute("resultadosProductos", resultados);
+
+		if (resultados.isEmpty()) {
+			redirect.addFlashAttribute("msgInfo", "No se encontraron productos con: " + q);
+		}
+
+		return "redirect:/buscador";
+	}
+
 }

@@ -13,7 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "USUARIO")
+@Table(name = "usuario")
 public class Usuario {
 
 	@Id
@@ -26,33 +26,19 @@ public class Usuario {
 	private Integer idempleado;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "IDTIPO_ACCESO", referencedColumnName = "IDTIPO_ACCESO")
-	private TipoAcceso tipoAcceso;
+	@JoinColumn(name = "IDTIPO_USUARIO", referencedColumnName = "IDTIPO_USUARIO")
+	private TipoUsuario tipoAcceso;
 
-	@Column(name = "LOGEO", length = 30, nullable = false, unique = true)
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "IDPERSONA", referencedColumnName = "IDPERSONA")
+	private Persona persona;
+
+	@Column(name = "LOGEO", length = 90, nullable = false, unique = true)
 	private String logeo;
 
 	/** Aqui se guarda tanto la clave en texto plano (seed) como el hash BCrypt (nuevos registros). */
 	@Column(name = "CLAVE", length = 100)
 	private String clave;
-
-	@Column(name = "USUCRE", length = 30)
-	private String usucre;
-
-	@Column(name = "PCCRE", length = 30)
-	private String pccre;
-
-	@Column(name = "FECCRE")
-	private LocalDateTime feccre;
-
-	@Column(name = "USUMOD", length = 30)
-	private String usumod;
-
-	@Column(name = "PCMOD", length = 30)
-	private String pcmod;
-
-	@Column(name = "FECMOD")
-	private LocalDateTime fecmod;
 
 	@Column(name = "TOKENS")
 	private Integer tokens;
@@ -82,12 +68,20 @@ public class Usuario {
 		this.idempleado = idempleado;
 	}
 
-	public TipoAcceso getTipoAcceso() {
+	public TipoUsuario getTipoAcceso() {
 		return tipoAcceso;
 	}
 
-	public void setTipoAcceso(TipoAcceso tipoAcceso) {
+	public void setTipoAcceso(TipoUsuario tipoAcceso) {
 		this.tipoAcceso = tipoAcceso;
+	}
+
+	public Persona getPersona() {
+		return persona;
+	}
+
+	public void setPersona(Persona persona) {
+		this.persona = persona;
 	}
 
 	public String getLogeo() {
@@ -104,54 +98,6 @@ public class Usuario {
 
 	public void setClave(String clave) {
 		this.clave = clave;
-	}
-
-	public String getUsucre() {
-		return usucre;
-	}
-
-	public void setUsucre(String usucre) {
-		this.usucre = usucre;
-	}
-
-	public String getPccre() {
-		return pccre;
-	}
-
-	public void setPccre(String pccre) {
-		this.pccre = pccre;
-	}
-
-	public LocalDateTime getFeccre() {
-		return feccre;
-	}
-
-	public void setFeccre(LocalDateTime feccre) {
-		this.feccre = feccre;
-	}
-
-	public String getUsumod() {
-		return usumod;
-	}
-
-	public void setUsumod(String usumod) {
-		this.usumod = usumod;
-	}
-
-	public String getPcmod() {
-		return pcmod;
-	}
-
-	public void setPcmod(String pcmod) {
-		this.pcmod = pcmod;
-	}
-
-	public LocalDateTime getFecmod() {
-		return fecmod;
-	}
-
-	public void setFecmod(LocalDateTime fecmod) {
-		this.fecmod = fecmod;
 	}
 
 	public String getEstado() {

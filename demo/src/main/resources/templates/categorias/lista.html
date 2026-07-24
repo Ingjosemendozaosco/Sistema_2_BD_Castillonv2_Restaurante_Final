@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('CRUD - Categorias')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('categorias', 'crud')}"></aside>
+
+        <!-- ====== Contenido ====== -->
+        <main class="admin-content">
+            <div class="admin-content-inner">
+
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="fw-bold mb-0"><i class="bi bi-tags text-success"></i> Categorias</h2>
+                        <p class="text-muted mb-0">Gestion del catalogo de categorias</p>
+                    </div>
+                    <a th:href="@{/categorias/nuevo}" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Nueva Categoria
+                    </a>
+                </div>
+
+                <!-- Toolbar de busqueda -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-search text-muted"></i>
+                                    </span>
+                                    <input type="text" id="buscadorCategorias" class="form-control"
+                                           placeholder="Buscar por nombre...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filtroEstado" class="form-select">
+                                    <option value="">Todos los estados</option>
+                                    <option value="Activo">Activos</option>
+                                    <option value="Inactivo">Inactivos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <span class="badge bg-success fs-6" id="contadorResultados">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="tablaCategorias">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Nombre</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="c, stat : ${categorias}" class="fila-categoria">
+                                        <td th:text="${stat.count}"></td>
+                                        <td class="fw-semibold" th:text="${c.nomcategoria}"></td>
+                                        <td>
+                                            <span class="badge"
+                                                  th:classappend="${c.estado == '1'} ? 'bg-success' : 'bg-secondary'"
+                                                  th:text="${c.estado == '1'} ? 'Activo' : 'Inactivo'"></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:href="@{/categorias/editar/{id}(id=${c.idcategoria})}"
+                                               class="btn btn-sm btn-outline-warning" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a th:href="@{/categorias/eliminar/{id}(id=${c.idcategoria})}"
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('Seguro que desea desactivar esta categoria?')"
+                                               title="Desactivar">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr id="filaVacia" style="display:none">
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            <i class="bi bi-emoji-frown fs-4"></i>
+                                            <div>No se encontraron resultados</div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(categorias)}">
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            No hay categorias registradas
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto Restaurante &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+<script>
+    (function () {
+        var input = document.getElementById('buscadorCategorias');
+        var filtroEstado = document.getElementById('filtroEstado');
+        var filas = document.querySelectorAll('.fila-categoria');
+        var contador = document.getElementById('contadorResultados');
+        var filaVacia = document.getElementById('filaVacia');
+
+        function filtrar() {
+            var texto = input.value.toLowerCase().trim();
+            var estado = filtroEstado.value;
+            var visibles = 0;
+
+            filas.forEach(function (fila) {
+                var celdas = fila.querySelectorAll('td');
+                var nombre = (celdas[1] ? celdas[1].textContent : '').toLowerCase();
+                var estadoTd = celdas[2] ? celdas[2].textContent.trim() : '';
+
+                var coincideTexto = !texto || nombre.includes(texto);
+                var coincideEstado = !estado || estadoTd === estado;
+
+                if (coincideTexto && coincideEstado) {
+                    fila.style.display = '';
+                    visibles++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            contador.textContent = visibles;
+            if (filaVacia) filaVacia.style.display = visibles === 0 ? '' : 'none';
+        }
+
+        if (input) input.addEventListener('keyup', filtrar);
+        if (filtroEstado) filtroEstado.addEventListener('change', filtrar);
+        filtrar();
+    })();
+</script>
+</body>
+</html>

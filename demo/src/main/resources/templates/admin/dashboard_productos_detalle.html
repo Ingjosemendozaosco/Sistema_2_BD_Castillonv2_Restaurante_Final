@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('Detalle de Productos')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('productos', 'dashboard')}"></aside>
+
+        <main class="admin-content">
+            <div class="admin-content-inner">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                    <div>
+                        <h2 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow text-success"></i> Dashboard de Productos</h2>
+                        <p class="text-muted mb-0">Estadisticas e indicadores del catalogo</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a th:href="@{/admin/productos/dashboard}" class="btn btn-outline-success">
+                            <i class="bi bi-bar-chart-line"></i> Volver a Power BI
+                        </a>
+                        <a th:href="@{/productos}" class="btn btn-success">
+                            <i class="bi bi-table"></i> Ir al CRUD
+                        </a>
+                    </div>
+                </div>
+                </div>
+<div class="powerbi-frame-wrap"
+     style="display:flex; justify-content:center; align-items:center; width:100%; margin:20px 0; gap: 10px;">
+    
+    <iframe
+        role="presentation"
+        width="900"
+        height="600"
+        src="https://app.powerbi.com/rdlEmbed?reportId=e41a417f-772c-4154-8f9f-6e7cd99b7535&autoAuth=true&ctid=c4a66c34-2bb7-451f-8be1-b2c26a430158&experience=power-bi&clientSideAuth=0"
+        frameborder="0"
+        allowfullscreen="true"
+        style="border:none;">
+    </iframe>
+
+</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-success"><i class="bi bi-box-seam"></i></div>
+                                <div>
+                                    <div class="stat-value text-success" th:text="${totalActivos}">0</div>
+                                    <div class="stat-label text-muted">Activos</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-secondary"><i class="bi bi-archive"></i></div>
+                                <div>
+                                    <div class="stat-value text-secondary" th:text="${totalInactivos}">0</div>
+                                    <div class="stat-label text-muted">Inactivos</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-warning"><i class="bi bi-tags"></i></div>
+                                <div>
+                                    <div class="stat-value text-warning" th:text="${#lists.size(porCategoria)}">0</div>
+                                    <div class="stat-label text-muted">Categorias usadas</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-info"><i class="bi bi-currency-dollar"></i></div>
+                                <div>
+                                    <div class="stat-value text-info" th:text="${#lists.size(topCaros)}">0</div>
+                                    <div class="stat-label text-muted">Top precios</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-0 fw-bold py-3">
+                                <i class="bi bi-tags text-success"></i> Productos por Categoria
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${#lists.isEmpty(porCategoria)}" class="text-muted text-center py-4">
+                                    No hay datos disponibles
+                                </div>
+                                <div th:each="cat : ${porCategoria}" class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span th:text="${cat['nombre']}">Categoria</span>
+                                        <span class="fw-bold" th:text="${cat['cantidad']}">0</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success"
+                                             th:style="'width:' + ${cat['porcentaje']} + '%'"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-0 fw-bold py-3">
+                                <i class="bi bi-cash-stack text-success"></i> Top 5 Productos mas Caros
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Producto</th>
+                                                <th>Categoria</th>
+                                                <th class="text-end">Precio</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="p, stat : ${topCaros}">
+                                                <td th:text="${stat.count}">1</td>
+                                                <td th:text="${p.nomproducto}">Producto</td>
+                                                <td th:text="${p.categoria != null ? p.categoria.nomcategoria : '-'}">Cat</td>
+                                                <td class="text-end fw-bold" th:text="${p.precioUnitario != null ? #numbers.formatCurrency(p.precioUnitario) : '-'}">S/0</td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(topCaros)}">
+                                                <td colspan="4" class="text-center text-muted py-4">Sin productos</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+</body>
+</html>

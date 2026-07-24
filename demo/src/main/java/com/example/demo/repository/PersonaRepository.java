@@ -13,9 +13,10 @@ import com.example.demo.model.Persona;
 public interface PersonaRepository extends JpaRepository<Persona, Integer> {
 
 	boolean existsByDni(String dni);
+	boolean existsByCorreo(String correo);
 
-	/** Busca personas por ID exacto, DNI exacto o coincidencia parcial de nombre/apellidos. */
-	@Query("SELECT p FROM Persona p WHERE " +
+	/** Busca personas activas por coincidencia parcial de nombre/apellidos/DNI. */
+	@Query("SELECT p FROM Persona p WHERE p.estado = '1' AND " +
 			"(:q IS NULL OR :q = '' OR " +
 			" LOWER(p.nombre) LIKE LOWER(CONCAT('%', :q, '%')) OR " +
 			" LOWER(p.apePaterno) LIKE LOWER(CONCAT('%', :q, '%')) OR " +

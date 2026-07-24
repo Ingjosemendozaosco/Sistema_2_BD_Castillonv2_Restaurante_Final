@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:numbers="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('CRUD - Usuarios')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <!-- Single background image -->
+    <div class="admin-carousel-bg">
+        <div style="height: 100%; background-image: url('https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.4);"></div>
+    </div>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('usuarios', 'crud')}"></aside>
+
+        <main class="admin-content">
+            <div class="admin-content-inner admin-content-overlay">
+
+                <!-- Header with summary -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1"><i class="bi bi-person-gear" style="color: var(--gold);"></i> Usuarios</h2>
+                        <p class="text-muted mb-0">Gestion de cuentas de acceso al sistema</p>
+                    </div>
+                    <a th:href="@{/usuarios/nuevo}" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Nuevo Usuario
+                    </a>
+                </div>
+
+                <!-- Stats row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-sm text-center py-3">
+                            <div class="fw-bold fs-3" style="color: var(--gold);" th:text="${#lists.size(usuarios)}">0</div>
+                            <div class="text-muted small text-uppercase" style="letter-spacing: 0.5px;">Total</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-sm text-center py-3">
+                            <div class="fw-bold fs-3 text-success" th:text="${#lists.size(usuarios.stream().filter(u -> u.estado == '1').toList())}">0</div>
+                            <div class="text-muted small text-uppercase" style="letter-spacing: 0.5px;">Activos</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-sm text-center py-3">
+                            <div class="fw-bold fs-3 text-secondary" th:text="${#lists.size(usuarios.stream().filter(u -> u.estado != '1').toList())}">0</div>
+                            <div class="text-muted small text-uppercase" style="letter-spacing: 0.5px;">Inactivos</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-sm text-center py-3">
+                            <div class="fw-bold fs-3 text-info" th:text="${usuarios.iterator().next() != null ? usuarios.iterator().next().tipoAcceso.nomtipoAcceso : '-'}">Admin</div>
+                            <div class="text-muted small text-uppercase" style="letter-spacing: 0.5px;">Tipo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-5">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-search text-muted"></i>
+                                    </span>
+                                    <input type="text" id="buscadorUsuarios" class="form-control"
+                                           placeholder="Buscar por login o persona...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filtroTipo" class="form-select">
+                                    <option value="">Todos los tipos</option>
+                                    <option th:each="u : ${usuarios}"
+                                            th:if="${u.tipoAcceso != null}"
+                                            th:value="${u.tipoAcceso.nomtipoAcceso}"
+                                            th:text="${u.tipoAcceso.nomtipoAcceso}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filtroEstado" class="form-select">
+                                    <option value="">Todos los estados</option>
+                                    <option value="Activo">Activos</option>
+                                    <option value="Inactivo">Inactivos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <span class="badge bg-success fs-6" id="contadorResultados">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla profesional -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 table-fixed" id="tablaUsuarios">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 40px;">#</th>
+                                        <th style="width: 22%;">Usuario</th>
+                                        <th style="width: 28%;">Persona</th>
+                                        <th class="text-center" style="width: 15%;">Tipo</th>
+                                        <th class="text-center" style="width: 70px;">Tokens</th>
+                                        <th class="text-center" style="width: 80px;">Estado</th>
+                                        <th class="text-center" style="width: 110px;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="u, stat : ${usuarios}" class="fila-usuario">
+                                        <td class="text-center text-muted" th:text="${stat.count}"></td>
+                                        <td class="cell-truncate">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="user-avatar-sm flex-shrink-0" style="background: rgba(212, 175, 55, 0.15); color: var(--gold);">
+                                                    <span th:text="${#strings.substring(u.logeo, 0, 1).toUpperCase()}">U</span>
+                                                </div>
+                                                <span class="fw-semibold" th:title="${u.logeo}" th:text="${u.logeo}">admin</span>
+                                            </div>
+                                        </td>
+                                        <td class="cell-truncate" th:title="${u.persona != null ? u.persona.nombre + ' ' + u.persona.apePaterno : '-'}"
+                                            th:text="${u.persona != null ? u.persona.nombre + ' ' + u.persona.apePaterno : '-'}">
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge" style="background: rgba(212, 175, 55, 0.12); color: var(--gold); font-weight: 600;"
+                                                  th:text="${u.tipoAcceso != null ? u.tipoAcceso.nomtipoAcceso : '-'}"></span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info bg-opacity-75" th:text="${u.tokens != null ? u.tokens : 0}"></span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="user-status-dot"
+                                                  th:classappend="${u.estado == '1'} ? 'bg-success' : 'bg-secondary'"></span>
+                                            <span th:text="${u.estado == '1'} ? 'Activo' : 'Inactivo'"></span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex gap-1 justify-content-center">
+                                                <a th:href="@{/usuarios/editar/{id}(id=${u.idusuario})}"
+                                                   class="btn btn-sm btn-outline-warning" title="Editar">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <span th:if="${u.estado == '1'}">
+                                                    <a th:href="@{/usuarios/eliminar/{id}(id=${u.idusuario})}"
+                                                       class="btn btn-sm btn-outline-danger"
+                                                       onclick="return confirm('Seguro que desea desactivar este usuario?')"
+                                                       title="Desactivar">
+                                                        <i class="bi bi-person-dash"></i>
+                                                    </a>
+                                                </span>
+                                                <span th:unless="${u.estado == '1'}">
+                                                    <a th:href="@{/usuarios/activar/{id}(id=${u.idusuario})}"
+                                                       class="btn btn-sm btn-outline-success"
+                                                       onclick="return confirm('Desea activar este usuario?')"
+                                                       title="Activar">
+                                                        <i class="bi bi-person-check"></i>
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr id="filaVacia" style="display:none">
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            <i class="bi bi-emoji-frown fs-4"></i>
+                                            <div>No se encontraron resultados</div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(usuarios)}">
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            No hay usuarios registrados
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto Restaurante &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+<script>
+    (function () {
+        var input = document.getElementById('buscadorUsuarios');
+        var filtroTipo = document.getElementById('filtroTipo');
+        var filtroEstado = document.getElementById('filtroEstado');
+        var filas = document.querySelectorAll('.fila-usuario');
+        var contador = document.getElementById('contadorResultados');
+        var filaVacia = document.getElementById('filaVacia');
+
+        function filtrar() {
+            var texto = input.value.toLowerCase().trim();
+            var tipo = filtroTipo.value;
+            var estado = filtroEstado.value;
+            var visibles = 0;
+
+            filas.forEach(function (fila) {
+                var celdas = fila.querySelectorAll('td');
+                var login = (celdas[1] ? celdas[1].textContent : '').toLowerCase();
+                var persona = (celdas[2] ? celdas[2].textContent : '').toLowerCase();
+                var tipoTd = (celdas[3] ? celdas[3].textContent : '').trim();
+                var estadoTd = celdas[5] ? celdas[5].textContent.trim() : '';
+
+                var coincideTexto = !texto || login.includes(texto) || persona.includes(texto);
+                var coincideTipo = !tipo || tipoTd === tipo;
+                var coincideEstado = !estado || estadoTd === estado;
+
+                if (coincideTexto && coincideTipo && coincideEstado) {
+                    fila.style.display = '';
+                    visibles++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            contador.textContent = visibles;
+            if (filaVacia) filaVacia.style.display = visibles === 0 ? '' : 'none';
+        }
+
+        if (input) input.addEventListener('keyup', filtrar);
+        if (filtroTipo) filtroTipo.addEventListener('change', filtrar);
+        if (filtroEstado) filtroEstado.addEventListener('change', filtrar);
+        filtrar();
+    })();
+</script>
+</body>
+</html>

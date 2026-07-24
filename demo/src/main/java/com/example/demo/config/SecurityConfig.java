@@ -4,14 +4,18 @@ import java.io.IOException;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 import com.example.demo.model.Usuario;
@@ -28,19 +32,17 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository) throws Exception {
 		http
 			.authorizeHttpRequests(auth -> auth
-				// Rutas publicas
-				.requestMatchers("/login", "/registro", "/css/**", "/js/**", "/img/**",
-						"/webjars/**", "/favicon.ico").permitAll()
-				// Panel admin: solo Administrador
+				.requestMatchers("/", "/productos-publicos", "/historia", "/contacto", "/manual-usuario",
+						"/login", "/registro", "/css/**", "/js/**", "/img/**",
+						"/webjars/**", "/favicon.ico", "/api/**").permitAll()
 				.requestMatchers("/admin/**", "/personas/**", "/productos/**").hasRole("ADMIN")
-				// Buscador: cualquier usuario autenticado
 				.requestMatchers("/buscador/**", "/home").authenticated()
 				.anyRequest().authenticated()
 			)
 			.formLogin(form -> form
 				.loginPage("/login")
 				.successHandler(redirigirPorRol(usuarioRepository))
-				.failureUrl("/login?error=true")
+				.failureHandler(authenticationFailureHandler())
 				.permitAll()
 			)
 			.logout(logout -> logout
@@ -54,18 +56,18 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	/**
-	 * Redirige al usuario segun su tipo de acceso:
-	 * - Administrador -> /admin/home (panel con CRUDs)
-	 * - Cualquier otro -> /buscador (buscador de personas con tokens)
-	 */
 	private AuthenticationSuccessHandler redirigirPorRol(UsuarioRepository usuarioRepository) {
 		return (HttpServletRequest request, HttpServletResponse response, Authentication authentication) -> {
 			String logeo = authentication.getName();
 			Usuario usuario = usuarioRepository.findByLogeo(logeo).orElse(null);
 
-			boolean esAdmin = usuario != null
-					&& usuario.getTipoAcceso() != null
+			if (usuario == null || "0".equals(usuario.getEstado())) {
+				request.getSession().invalidate();
+				response.sendRedirect("/login?error=true&msg=" + java.net.URLEncoder.encode("Cuenta bloqueada", java.nio.charset.StandardCharsets.UTF_8));
+				return;
+			}
+
+			boolean esAdmin = usuario.getTipoAcceso() != null
 					&& "Administrador".equalsIgnoreCase(usuario.getTipoAcceso().getNomtipoAcceso());
 
 			try {
@@ -77,6 +79,21 @@ public class SecurityConfig {
 			} catch (IOException e) {
 				throw new RuntimeException("No se pudo redirigir", e);
 			}
+		};
+	}
+
+	@Bean
+	public AuthenticationFailureHandler authenticationFailureHandler() {
+		return (HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) -> {
+			String error;
+			if (exception instanceof DisabledException) {
+				error = "Cuenta bloqueada";
+			} else if (exception instanceof UsernameNotFoundException) {
+				error = exception.getMessage();
+			} else {
+				error = "Usuario o clave incorrectos";
+			}
+			response.sendRedirect("/login?error=true&msg=" + java.net.URLEncoder.encode(error, java.nio.charset.StandardCharsets.UTF_8));
 		};
 	}
 

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "demo/src/main/resources/templates/categorias/lista.html",
+  "entry": "demo/src/main/resources/templates/categorias/lista.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-02T19:20:10.946Z",
+  "updatedAt": "2026-07-02T19:20:10.946Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('Detalle de Clientes')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('clientes', 'dashboard')}"></aside>
+
+        <main class="admin-content">
+            <div class="admin-content-inner">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                    <div>
+                        <h2 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow text-primary"></i> Dashboard de Clientes</h2>
+                        <p class="text-muted mb-0">Estadisticas e indicadores de clientes</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a th:href="@{/admin/clientes/dashboard}" class="btn btn-outline-primary">
+                            <i class="bi bi-bar-chart-line"></i> Volver a Power BI
+                        </a>
+                        <a th:href="@{/personas}" class="btn btn-primary">
+                            <i class="bi bi-table"></i> Ir al CRUD
+                        </a>
+                    </div>
+                </div>
+                <div class="powerbi-frame-wrap"
+     style="display:flex; justify-content:center; align-items:center; width:100%; margin:20px 0; gap: 10px;">
+    
+    <iframe
+        role="presentation"
+        width="900"
+        height="600"
+        src="https://app.powerbi.com/rdlEmbed?reportId=16748fb2-6dec-489f-a85e-d39c440bfb5f&autoAuth=true&ctid=c4a66c34-2bb7-451f-8be1-b2c26a430158&experience=power-bi&clientSideAuth=0"
+        frameborder="0"
+        allowfullscreen="true"
+        style="border:none;">
+    </iframe>
+
+</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-primary"><i class="bi bi-people"></i></div>
+                                <div>
+                                    <div class="stat-value text-primary" th:text="${totalActivos}">0</div>
+                                    <div class="stat-label text-muted">Clientes activos</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-secondary"><i class="bi bi-person-dash"></i></div>
+                                <div>
+                                    <div class="stat-value text-secondary" th:text="${totalInactivos}">0</div>
+                                    <div class="stat-label text-muted">Clientes inactivos</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="card stat-card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="stat-icon text-info"><i class="bi bi-geo-alt"></i></div>
+                                <div>
+                                    <div class="stat-value text-info" th:text="${#lists.size(porDistrito)}">0</div>
+                                    <div class="stat-label text-muted">Distritos con clientes</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-0 fw-bold py-3">
+                                <i class="bi bi-geo text-primary"></i> Clientes por Distrito
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${#lists.isEmpty(porDistrito)}" class="text-muted text-center py-4">
+                                    No hay datos disponibles
+                                </div>
+                                <div th:each="dist : ${porDistrito}" class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span th:text="${dist['nombre']}">Distrito</span>
+                                        <span class="fw-bold" th:text="${dist['cantidad']}">0</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-primary"
+                                             th:style="'width:' + ${dist['porcentaje']} + '%'"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-0 fw-bold py-3">
+                                <i class="bi bi-clock-history text-primary"></i> Clientes registrados recientemente
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>DNI</th>
+                                                <th>Nombre Completo</th>
+                                                <th>Correo</th>
+                                                <th>Celular</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="p : ${recientes}">
+                                                <td class="fw-semibold" th:text="${p.idpersona}">1</td>
+                                                <td th:text="${p.dni}">00000000</td>
+                                                <td th:text="${p.nombre + ' ' + p.apePaterno + ' ' + p.apeMaterno}">Cliente</td>
+                                                <td th:text="${p.correo}">correo</td>
+                                                <td th:text="${p.celular}">celular</td>
+                                                <td>
+                                                    <span class="badge"
+                                                          th:classappend="${p.estado == '1'} ? 'bg-success' : 'bg-secondary'"
+                                                          th:text="${p.estado == '1'} ? 'Activo' : 'Inactivo'"></span>
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(recientes)}">
+                                                <td colspan="6" class="text-center text-muted py-4">No hay clientes registrados</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+</body>
+</html>

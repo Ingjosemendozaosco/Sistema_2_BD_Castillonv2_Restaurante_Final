@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ====== HEAD ====== -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Panel Administrador</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css" rel="stylesheet">
+    <link th:href="@{/css/estilo.css}" rel="stylesheet">
+</head>
+
+<!-- ====== TOPBAR superior ====== -->
+<nav th:fragment="topbar" class="admin-topbar">
+    <div class="admin-topbar-left">
+        <button class="admin-sidebar-toggle" type="button" id="sidebarToggle" aria-label="Mostrar menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <a class="admin-brand" th:href="@{/admin/home}">
+            <i class="bi bi-cup-hot-fill"></i>
+            <span>Sabores del Puerto Restaurante</span>
+        </a>
+    </div>
+    <div class="admin-topbar-right">
+        <button onclick="toggleTheme()" id="themeToggleAdmin" class="admin-theme-toggle" title="Cambiar tema">
+            <i class="bi bi-sun-fill" id="adminThemeIcon"></i>
+        </button>
+        <span class="admin-user" sec:authorize="isAuthenticated()">
+            <i class="bi bi-person-circle"></i>
+            <span sec:authentication="name">admin</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="d-inline">
+            <button type="submit" class="admin-logout-btn">
+                <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+        </form>
+    </div>
+</nav>
+
+<!-- ====== SIDEBAR lateral ====== -->
+<aside th:fragment="sidebar(activeMenu, activeSub)" class="admin-sidebar" id="adminSidebar">
+    <div class="admin-sidebar-header">
+        <i class="bi bi-shield-lock"></i>
+        <span>Panel de Control</span>
+    </div>
+
+    <nav class="admin-menu">
+        <!-- Inicio -->
+        <a th:href="@{/admin/home}" class="admin-menu-item"
+           th:classappend="${activeMenu == 'inicio'} ? 'active' : ''">
+            <i class="bi bi-house-door"></i><span>Inicio</span>
+        </a>
+
+        <!-- Productos (desplegable) -->
+        <div class="admin-dropdown" th:classappend="${activeMenu == 'productos'} ? 'open' : ''">
+            <button type="button" class="admin-menu-item admin-dropdown-toggle">
+                <i class="bi bi-box-seam"></i><span>Productos</span>
+                <i class="bi bi-chevron-down admin-caret"></i>
+            </button>
+            <div class="admin-submenu">
+                <a th:href="@{/admin/productos/dashboard}" class="admin-submenu-item"
+                   th:classappend="${activeMenu == 'productos' && activeSub == 'dashboard'} ? 'active' : ''">
+                    <i class="bi bi-graph-up-arrow"></i><span>Dashboard</span>
+                </a>
+                <a th:href="@{/productos}" class="admin-submenu-item"
+                   th:classappend="${activeMenu == 'productos' && activeSub == 'crud'} ? 'active' : ''">
+                    <i class="bi bi-table"></i><span>CRUD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Clientes (desplegable) -->
+        <div class="admin-dropdown" th:classappend="${activeMenu == 'clientes'} ? 'open' : ''">
+            <button type="button" class="admin-menu-item admin-dropdown-toggle">
+                <i class="bi bi-people"></i><span>Clientes</span>
+                <i class="bi bi-chevron-down admin-caret"></i>
+            </button>
+            <div class="admin-submenu">
+                <a th:href="@{/admin/clientes/dashboard}" class="admin-submenu-item"
+                   th:classappend="${activeMenu == 'clientes' && activeSub == 'dashboard'} ? 'active' : ''">
+                    <i class="bi bi-graph-up-arrow"></i><span>Dashboard</span>
+                </a>
+                <a th:href="@{/personas}" class="admin-submenu-item"
+                   th:classappend="${activeMenu == 'clientes' && activeSub == 'crud'} ? 'active' : ''">
+                    <i class="bi bi-table"></i><span>CRUD</span>
+                </a>
+            </div>
+        </div>
+
+    </nav>
+
+    <div class="admin-sidebar-footer">
+        <small>&copy; 2026 Sabores del Puerto Restaurante</small>
+    </div>
+</aside>
+
+<!-- ====== SCRIPTS (bootstrap + comportamiento sidebar + theme) ====== -->
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+    <div th:replace="~{fragments/notificaciones :: notificaciones}"></div>
+    <div th:replace="~{fragments/notificaciones :: prevenirDoubleSubmit}"></div>
+    <script>
+        (function () {
+            var toggle = document.getElementById('sidebarToggle');
+            var sidebar = document.getElementById('adminSidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+            document.querySelectorAll('.admin-dropdown-toggle').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    btn.closest('.admin-dropdown').classList.toggle('open');
+                });
+            });
+        })();
+
+        var autoTemaActivo = true;
+
+        function toggleTheme() {
+            autoTemaActivo = false;
+            document.body.classList.toggle('light-theme');
+            var icon = document.getElementById('adminThemeIcon');
+            if (document.body.classList.contains('light-theme')) {
+                icon.classList.remove('bi-sun-fill');
+                icon.classList.add('bi-moon-stars-fill');
+            } else {
+                icon.classList.remove('bi-moon-stars-fill');
+                icon.classList.add('bi-sun-fill');
+            }
+        }
+
+        function aplicarTemaPorHora() {
+            if (!autoTemaActivo) return;
+            var ahora = new Date();
+            var utc = ahora.getTime() + ahora.getTimezoneOffset() * 60000;
+            var peru = new Date(utc - 5 * 3600000);
+            var hora = peru.getHours();
+            var esDeDia = hora >= 6 && hora < 18;
+            var icon = document.getElementById('adminThemeIcon');
+            if (esDeDia) {
+                document.body.classList.add('light-theme');
+                if (icon) { icon.classList.remove('bi-moon-stars-fill'); icon.classList.add('bi-sun-fill'); }
+            } else {
+                document.body.classList.remove('light-theme');
+                if (icon) { icon.classList.remove('bi-sun-fill'); icon.classList.add('bi-moon-stars-fill'); }
+            }
+        }
+        aplicarTemaPorHora();
+        setInterval(aplicarTemaPorHora, 60000);
+
+        function aplicarTemaPorHora() {
+            var ahora = new Date();
+            var utc = ahora.getTime() + ahora.getTimezoneOffset() * 60000;
+            var peru = new Date(utc - 5 * 3600000);
+            var hora = peru.getHours();
+            var esDeDia = hora >= 6 && hora < 18;
+            var icon = document.getElementById('adminThemeIcon');
+            if (esDeDia) {
+                document.body.classList.add('light-theme');
+                if (icon) { icon.classList.remove('bi-moon-stars-fill'); icon.classList.add('bi-sun-fill'); }
+            } else {
+                document.body.classList.remove('light-theme');
+                if (icon) { icon.classList.remove('bi-sun-fill'); icon.classList.add('bi-moon-stars-fill'); }
+            }
+        }
+        aplicarTemaPorHora();
+        setInterval(aplicarTemaPorHora, 60000);
+    </script>
+</th:block>
+</html>

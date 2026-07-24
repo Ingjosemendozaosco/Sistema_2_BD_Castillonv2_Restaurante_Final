@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('Formulario - Usuario')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('usuarios', 'crud')}"></aside>
+
+        <!-- ====== Contenido ====== -->
+        <main class="admin-content">
+            <div class="admin-content-inner">
+
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap align-items-center mb-3 gap-2">
+                    <a th:href="@{/usuarios}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                    <div>
+                        <h2 class="fw-bold mb-0">
+                            <span th:if="${esNuevo}"><i class="bi bi-plus-circle text-success"></i> Nuevo Usuario</span>
+                            <span th:unless="${esNuevo}"><i class="bi bi-pencil-square text-success"></i> Editar Usuario</span>
+                        </h2>
+                        <p class="text-muted mb-0">Complete los campos del formulario</p>
+                    </div>
+                </div>
+
+                <!-- Formulario -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form th:action="${esNuevo} ? @{/usuarios/guardar} : @{/usuarios/actualizar}"
+                              th:object="${usuario}" method="post" id="formUsuario">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" th:if="${not esNuevo}" th:field="*{idusuario}"/>
+
+                            <!-- Datos de acceso -->
+                            <h6 class="fw-bold text-success mb-3"><i class="bi bi-key"></i> Datos de Acceso</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Nombre de Usuario (Login) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{logeo}" required
+                                           placeholder="Ej: juan123" maxlength="90"
+                                           pattern="[A-Za-z0-9]{4,7}" title="4-7 caracteres alfanumericos">
+                                    <div class="form-text">4-7 caracteres, solo letras y numeros</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Tipo de Usuario <span class="text-danger">*</span></label>
+                                    <select class="form-select" th:field="*{tipoAcceso.idtipoAcceso}" required>
+                                        <option value="">-- Seleccionar --</option>
+                                        <option th:each="t : ${tiposUsuario}"
+                                                th:value="${t.idtipoAcceso}"
+                                                th:text="${t.nomtipoAcceso}"></option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Clave -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3" th:classappend="${not esNuevo} ? 'col-md-4' : ''">
+                                    <label class="form-label">
+                                        <span th:if="${esNuevo}">Clave <span class="text-danger">*</span></span>
+                                        <span th:unless="${esNuevo}">Nueva Clave (dejar vacio para mantener)</span>
+                                    </label>
+                                    <input type="password" class="form-control" th:field="${esNuevo ? '*{clave}' : 'claveNueva'}"
+                                           th:required="${esNuevo}"
+                                           placeholder="Minimo 6 caracteres" minlength="6">
+                                </div>
+                                <div class="col-md-6 mb-3" th:classappend="${not esNuevo} ? 'col-md-4' : ''">
+                                    <label class="form-label">Confirmar Clave <span class="text-danger" th:if="${esNuevo}">*</span></label>
+                                    <input type="password" class="form-control" id="claveConfirmar"
+                                           th:required="${esNuevo}"
+                                           placeholder="Repita la clave" minlength="6">
+                                    <div class="invalid-feedback" id="errorClave">Las claves no coinciden</div>
+                                </div>
+                                <div class="col-md-4 mb-3" th:if="${not esNuevo}">
+                                    <label class="form-label">Estado</label>
+                                    <select class="form-select" th:field="*{estado}">
+                                        <option value="1">Activo</option>
+                                        <option value="0">Inactivo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Persona asociada -->
+                            <hr class="my-4">
+                            <h6 class="fw-bold text-success mb-3"><i class="bi bi-person"></i> Persona Asociada</h6>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Seleccionar Persona</label>
+                                    <select class="form-select" th:field="*{persona.idpersona}">
+                                        <option value="">-- Sin persona asociada --</option>
+                                        <option th:each="p : ${personas}"
+                                                th:value="${p.idpersona}"
+                                                th:text="${p.nombre + ' ' + p.apePaterno + ' ' + p.apeMaterno + ' - DNI: ' + p.dni}"></option>
+                                    </select>
+                                    <div class="form-text">Opcional: vincule este usuario a una persona registrada</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="row align-items-end">
+                                <div class="col-md-12 mb-3 text-end">
+                                    <a th:href="@{/usuarios}" class="btn btn-outline-secondary me-2">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-success px-4" id="btnSubmit">
+                                        <i class="bi bi-check-circle"></i>
+                                        <span th:text="${esNuevo} ? 'Guardar' : 'Actualizar'">Guardar</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto Restaurante &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+<script>
+    (function () {
+        var form = document.getElementById('formUsuario');
+        var clave = document.querySelector('[name="clave"], [name="claveNueva"]');
+        var confirmar = document.getElementById('claveConfirmar');
+        var errorClave = document.getElementById('errorClave');
+        var btnSubmit = document.getElementById('btnSubmit');
+
+        function validarClaves() {
+            if (clave && confirmar && clave.value && confirmar.value) {
+                if (clave.value !== confirmar.value) {
+                    confirmar.classList.add('is-invalid');
+                    errorClave.style.display = 'block';
+                    return false;
+                } else {
+                    confirmar.classList.remove('is-invalid');
+                    confirmar.classList.add('is-valid');
+                    errorClave.style.display = 'none';
+                    return true;
+                }
+            }
+            return true;
+        }
+
+        if (clave) clave.addEventListener('keyup', validarClaves);
+        if (confirmar) confirmar.addEventListener('keyup', validarClaves);
+
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (!validarClaves()) {
+                    e.preventDefault();
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>

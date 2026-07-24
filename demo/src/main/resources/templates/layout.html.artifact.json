@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "demo/src/main/resources/templates/layout.html",
+  "entry": "demo/src/main/resources/templates/layout.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-02T19:32:46.492Z",
+  "updatedAt": "2026-07-02T19:32:46.492Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

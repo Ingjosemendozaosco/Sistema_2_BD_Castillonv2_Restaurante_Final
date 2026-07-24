@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Usuario | Sabores del Puerto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--ink:#17140f;--muted:#665f55;--cream:#fffaf1;--paper:#fff;--gold:#d79b32;--sea:#087b8a;--chili:#c9472c;--border:rgba(23,20,15,.12)}
+        *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif}.font-display{font-family:"Playfair Display",Georgia,serif}
+        .site-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:1rem 0}.nav-shell{min-height:72px;padding:.65rem .75rem;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(15,23,24,.72);backdrop-filter:blur(18px);box-shadow:0 18px 45px rgba(0,0,0,.22)}.brand-mark{width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;color:#17140f;background:linear-gradient(135deg,#ffe2a8,var(--gold));font-size:1.25rem}.brand-text{color:#fff}.brand-sub{color:rgba(255,255,255,.64);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}.nav-link{display:inline-flex;align-items:center;gap:.45rem;color:rgba(255,255,255,.78);font-weight:600;font-size:.92rem;padding:.55rem .82rem;border-radius:999px}.nav-link:hover,.nav-link.active{color:#fff;background:rgba(255,255,255,.1)}.nav-link i{color:#ffd891}.btn-main{border:0;background:linear-gradient(135deg,#f1c36e,var(--gold));color:#17140f;font-weight:800;border-radius:12px;padding:.82rem 1.2rem}
+        
+        /* Nuevo estilo para el botón amarronado */
+        .btn-brown {border:0;background:linear-gradient(135deg,#8a5a33,#5a3a22);color:#fff;font-weight:800;border-radius:12px;padding:.82rem 1.5rem;display:inline-flex;align-items:center;text-decoration:none;transition:all 0.3s ease;gap: 0.5rem;}
+        .btn-brown:hover {color:#fff;transform:translateY(-2px);box-shadow:0 10px 20px rgba(90, 58, 34, 0.4);}
+
+        .hero{min-height:58vh;display:flex;align-items:end;padding:8.5rem 0 4rem;color:#fff;background-image:linear-gradient(90deg,rgba(9,20,22,.84),rgba(9,20,22,.28)),url("https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1800&q=85");background-size:cover;background-position:center}.eyebrow{display:inline-flex;align-items:center;gap:.55rem;color:#ffe1a8;font-size:.82rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.page-title{font-size:clamp(2.8rem,6vw,5.6rem);line-height:.95}.section{padding:4.5rem 0}.guide-card{height:100%;background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:1.35rem;box-shadow:0 18px 42px rgba(23,20,15,.08)}.guide-icon{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#f8dfae;color:#4a3008;font-size:1.25rem}.step-number{width:34px;height:34px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#142c2f;color:#fff;font-weight:800}.help-band{background:#142c2f;color:#fff}.footer{background:#0f1718;color:rgba(255,255,255,.75);padding:1.5rem 0}@media(max-width:767.98px){.nav-links,.desktop-login{display:none!important}.hero{padding-top:8rem;min-height:62vh}}
+    </style>
+</head>
+<body>
+    <nav class="site-nav"><div class="container"><div class="nav-shell d-flex align-items-center justify-content-between gap-3"><a th:href="@{/}" class="d-flex align-items-center gap-3 text-decoration-none"><span class="brand-mark"><i class="bi bi-cup-hot-fill"></i></span><span><span class="d-block fw-bold brand-text">Sabores del Puerto</span><small class="brand-sub">Restaurante Peruano</small></span></a><div class="nav-links d-flex align-items-center gap-2"><a class="nav-link text-decoration-none" th:href="@{/productos-publicos}"><i class="bi bi-grid-3x3-gap-fill"></i> Productos</a><a class="nav-link text-decoration-none" th:href="@{/historia}"><i class="bi bi-journal-richtext"></i> Historia</a><a class="nav-link text-decoration-none" th:href="@{/contacto}"><i class="bi bi-chat-dots-fill"></i> Contacto</a><a class="nav-link active text-decoration-none" th:href="@{/manual-usuario}"><i class="bi bi-question-circle-fill"></i> Manual</a></div><a th:href="@{/login}" class="btn btn-main desktop-login"><i class="bi bi-box-arrow-in-right me-1"></i> Login</a></div></div></nav>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="eyebrow mb-3"><i class="bi bi-compass-fill"></i> Guia para usuarios</div>
+                <h1 class="font-display page-title mb-3">Manual de usuario</h1>
+                <p class="lead" style="max-width:760px;color:rgba(255,255,255,.84)">Una guia rapida para navegar la pagina, consultar productos, registrarse e ingresar al sistema de Sabores del Puerto.</p>
+                
+                <!-- Nuevo botón de descarga integrado aquí -->
+                <div class="mt-4">
+                    <a th:href="@{/manual/Manual_Usuario_Sistema_Restaurante.docx}"
+                        type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        download="Manual_Usuario_Sistema_Restaurante.docx" class="btn-brown">
+                        <i class="bi bi-file-earmark-word-fill"></i> Descargar Manual
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section"><div class="container"><div class="row g-4"><div class="col-md-6 col-xl-3"><article class="guide-card"><span class="guide-icon mb-3"><i class="bi bi-house-door-fill"></i></span><h5 class="fw-bold">Inicio</h5><p class="text-secondary mb-0">Desde el home puedes conocer el restaurante, entrar al catalogo, leer la historia y llegar al login.</p></article></div><div class="col-md-6 col-xl-3"><article class="guide-card"><span class="guide-icon mb-3"><i class="bi bi-grid-3x3-gap-fill"></i></span><h5 class="fw-bold">Productos</h5><p class="text-secondary mb-0">La seccion de productos presenta platos gastronomicos, especialidades y reconocimientos del restaurante.</p></article></div><div class="col-md-6 col-xl-3"><article class="guide-card"><span class="guide-icon mb-3"><i class="bi bi-person-plus-fill"></i></span><h5 class="fw-bold">Registro</h5><p class="text-secondary mb-0">Para crear cuenta, ingresa datos reales. DNI y celular aceptan solo numeros; nombres y apellidos solo letras.</p></article></div><div class="col-md-6 col-xl-3"><article class="guide-card"><span class="guide-icon mb-3"><i class="bi bi-shield-lock-fill"></i></span><h5 class="fw-bold">Login</h5><p class="text-secondary mb-0">Usa tu usuario y clave para ingresar. Si tienes problemas, contacta por WhatsApp desde el boton de ayuda.</p></article></div></div></div></section>
+
+        <section class="section pt-0"><div class="container"><div class="row g-4 align-items-start"><div class="col-lg-5"><span class="eyebrow" style="color:var(--chili)"><i class="bi bi-list-check"></i> Pasos recomendados</span><h2 class="font-display mt-3" style="font-size:clamp(2.2rem,4vw,3.6rem)">Como usar la pagina sin perderte</h2><p class="text-secondary" style="line-height:1.8">El sitio esta pensado para que un cliente pueda informarse primero y luego decidir si desea reservar, registrarse o ingresar al sistema.</p></div><div class="col-lg-7"><div class="d-grid gap-3"><div class="guide-card d-flex gap-3"><span class="step-number">1</span><div><h6 class="fw-bold mb-1">Revisa la portada</h6><p class="text-secondary mb-0">Conoce la propuesta de Sabores del Puerto y usa el navbar para moverte entre secciones.</p></div></div><div class="guide-card d-flex gap-3"><span class="step-number">2</span><div><h6 class="fw-bold mb-1">Consulta productos</h6><p class="text-secondary mb-0">Entra a Productos para ver la oferta gastronomica y los platos principales.</p></div></div><div class="guide-card d-flex gap-3"><span class="step-number">3</span><div><h6 class="fw-bold mb-1">Haz una reserva</h6><p class="text-secondary mb-0">Usa Contacto para escribir por WhatsApp o escanear el QR de reservas.</p></div></div><div class="guide-card d-flex gap-3"><span class="step-number">4</span><div><h6 class="fw-bold mb-1">Ingresa al sistema</h6><p class="text-secondary mb-0">Cuando ya tengas cuenta, presiona Login para entrar como cliente o administrador segun tu rol.</p></div></div></div></div></div></div></section>
+
+        <section class="section help-band"><div class="container"><div class="row align-items-center g-4"><div class="col-lg-8"><span class="eyebrow"><i class="bi bi-whatsapp"></i> Soporte y reservas</span><h2 class="font-display mt-3 mb-3" style="font-size:clamp(2rem,4vw,3.4rem)">Si necesitas ayuda, contactanos por WhatsApp</h2><p class="mb-0" style="color:rgba(255,255,255,.76)">El canal de contacto sirve para reservas, dudas sobre el registro o problemas al ingresar a tu cuenta.</p></div><div class="col-lg-4 text-lg-end"><a th:href="@{/contacto}" class="btn btn-light fw-bold px-4 py-3" style="border-radius:12px"><i class="bi bi-chat-dots-fill me-1"></i> Ir a contacto</a></div></div></div></section>
+    </main>
+
+    <footer class="footer"><div class="container d-flex flex-wrap align-items-center justify-content-between gap-2"><span>Sabores del Puerto - Manual de usuario</span><span>Guia, reservas y acceso al sistema</span></div></footer>
+</body>
+</html>

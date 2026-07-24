@@ -1,21 +1,25 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.model.Persona;
+import com.example.demo.model.Usuario;
 import com.example.demo.repository.PersonaRepository;
+import com.example.demo.repository.UsuarioRepository;
 
 @Service
 public class PersonaService {
 
 	private final PersonaRepository personaRepository;
+	private final UsuarioRepository usuarioRepository;
 
-	public PersonaService(PersonaRepository personaRepository) {
+	public PersonaService(PersonaRepository personaRepository, UsuarioRepository usuarioRepository) {
 		this.personaRepository = personaRepository;
+		this.usuarioRepository = usuarioRepository;
 	}
 
 	public List<Persona> listarActivos() {
@@ -25,7 +29,9 @@ public class PersonaService {
 	}
 
 	public List<Persona> listarTodos() {
-		return personaRepository.findAll();
+		List<Persona> lista = personaRepository.findAll();
+		lista.sort(Comparator.comparing(Persona::getIdpersona).reversed());
+		return lista;
 	}
 
 	public Persona buscarPorId(Integer id) {
@@ -37,24 +43,40 @@ public class PersonaService {
 		if (persona.getEstado() == null) {
 			persona.setEstado("1");
 		}
-		persona.setFeccre(LocalDateTime.now());
 		return personaRepository.save(persona);
 	}
 
 	@Transactional
 	public Persona actualizar(Persona persona) {
-		persona.setFecmod(LocalDateTime.now());
 		return personaRepository.save(persona);
 	}
 
-	/** Eliminacion logica: cambia ESTADO a '0' para no romper FK existentes. */
 	@Transactional
 	public void eliminarLogico(Integer id) {
 		Persona persona = personaRepository.findById(id).orElse(null);
 		if (persona != null) {
 			persona.setEstado("0");
-			persona.setFecmod(LocalDateTime.now());
 			personaRepository.save(persona);
+			cambiarEstadoUsuario(persona, "0");
+		}
+	}
+
+	@Transactional
+	public void activarLogico(Integer id) {
+		Persona persona = personaRepository.findById(id).orElse(null);
+		if (persona != null) {
+			persona.setEstado("1");
+			personaRepository.save(persona);
+			cambiarEstadoUsuario(persona, "1");
+		}
+	}
+
+	private void cambiarEstadoUsuario(Persona persona, String estado) {
+		if (persona.getIdpersona() == null) return;
+		Usuario usuario = usuarioRepository.findByPersona_Idpersona(persona.getIdpersona()).orElse(null);
+		if (usuario != null) {
+			usuario.setEstado(estado);
+			usuarioRepository.save(usuario);
 		}
 	}
 }

@@ -1,45 +1,472 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{layout :: head('Inicio')}"></head>
-<body>
-    <div th:replace="~{layout :: navbar}"></div>
-    <div class="container mt-4">
-        <div class="p-5 mb-4 bg-light rounded-3 text-center">
-            <h1 class="display-5 fw-bold text-primary">
-                <i class="bi bi-heart-pulse-fill"></i> Veterinaria Castillon
-            </h1>
-            <p class="lead">Sistema de Gestion Veterinaria</p>
-            <p class="text-muted">Bienvenido, <span sec:authentication="name">usuario</span></p>
-        </div>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabores del Puerto | Restaurante Peruano</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #17140f;
+            --muted: #665f55;
+            --cream: #fffaf1;
+            --paper: #ffffff;
+            --sea: #087b8a;
+            --chili: #c9472c;
+            --gold: #d79b32;
+            --border: rgba(23, 20, 15, 0.12);
+        }
 
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card h-100 border-primary">
-                    <div class="card-body text-center p-4">
-                        <i class="bi bi-people fs-1 text-primary"></i>
-                        <h5 class="mt-3">Gestion de Personas</h5>
-                        <p class="text-muted">Administra el registro de personas: clientes, personal y proveedores.</p>
-                        <a th:href="@{/personas}" class="btn btn-primary">
-                            <i class="bi bi-arrow-right-circle"></i> Ir a Personas
-                        </a>
-                    </div>
-                </div>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--cream);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .font-display { font-family: "Playfair Display", Georgia, serif; }
+
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 1rem 0;
+            background: transparent;
+        }
+
+        .nav-shell {
+            min-height: 72px;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 18px;
+            background: rgba(15, 23, 24, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+        }
+
+        .brand-mark {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #17140f;
+            background: linear-gradient(135deg, #ffe2a8, var(--gold));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 10px 24px rgba(215, 155, 50, 0.28);
+            font-size: 1.25rem;
+        }
+
+        .brand-text {
+            color: #fff;
+            letter-spacing: 0;
+        }
+
+        .brand-sub {
+            color: rgba(255,255,255,0.64);
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: rgba(255,255,255,0.78);
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 0.55rem 0.82rem;
+            border-radius: 999px;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-1px);
+        }
+
+        .nav-link i { color: #ffd891; }
+
+        .btn-main {
+            border: none;
+            background: linear-gradient(135deg, #f1c36e, var(--gold));
+            color: #17140f;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 0.82rem 1.2rem;
+            box-shadow: 0 14px 28px rgba(215, 155, 50, 0.28);
+        }
+
+        .btn-main:hover {
+            background: linear-gradient(135deg, #ffd88c, #d79b32);
+            color: #17140f;
+            transform: translateY(-1px);
+        }
+
+        .nav-menu-toggle {
+            width: 44px;
+            height: 44px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .mobile-nav-panel {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 16px;
+            background: rgba(15, 23, 24, 0.9);
+            backdrop-filter: blur(16px);
+        }
+
+        .mobile-nav-panel.show { display: block; }
+
+        .mobile-nav-panel .nav-link,
+        .mobile-nav-panel .btn-main {
+            width: 100%;
+            justify-content: center;
+            margin-top: 0.35rem;
+        }
+
+        .btn-ghost {
+            border: 1px solid rgba(255,255,255,0.65);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 0.82rem 1.2rem;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+        }
+
+        .hero {
+            min-height: 92vh;
+            display: flex;
+            align-items: end;
+            position: relative;
+            isolation: isolate;
+            background-image:
+                linear-gradient(90deg, rgba(12, 12, 10, 0.78), rgba(12, 12, 10, 0.28)),
+                url("https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1800&q=85");
+            background-size: cover;
+            background-position: center;
+            color: #fff;
+            padding: 8rem 0 5.5rem;
+        }
+
+        .hero h1 {
+            max-width: 780px;
+            font-size: clamp(3rem, 8vw, 6.7rem);
+            line-height: 0.92;
+            letter-spacing: 0;
+            margin: 0;
+        }
+
+        .hero-copy {
+            max-width: 650px;
+            font-size: 1.08rem;
+            color: rgba(255,255,255,0.86);
+            line-height: 1.7;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #ffe1a8;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .section-band {
+            padding: 5rem 0;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3.4rem);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .story-panel {
+            background: var(--paper);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .story-photo {
+            min-height: 430px;
+            background-image: url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=85");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .feature {
+            border-left: 3px solid var(--gold);
+            padding-left: 1rem;
+        }
+
+        .menu-strip {
+            background: #142c2f;
+            color: #fff;
+        }
+
+        .dish-card {
+            height: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .dish-img {
+            height: 175px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .cta-band {
+            background: var(--sea);
+            color: #fff;
+        }
+
+        .footer {
+            background: #0f1718;
+            color: rgba(255,255,255,0.75);
+            padding: 1.5rem 0;
+        }
+
+        @media (max-width: 767.98px) {
+            .site-nav {
+                padding: 0.75rem 0;
+            }
+
+            .nav-shell {
+                min-height: 64px;
+                border-radius: 16px;
+            }
+
+            .hero {
+                min-height: 88vh;
+                padding-bottom: 3rem;
+            }
+
+            .site-nav .nav-links {
+                display: none !important;
+            }
+
+            .site-nav .desktop-login {
+                display: none !important;
+            }
+
+            .nav-menu-toggle {
+                display: inline-flex;
+            }
+
+            .story-photo {
+                min-height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav">
+        <div class="container">
+            <div class="nav-shell d-flex align-items-center justify-content-between gap-3">
+            <a th:href="@{/}" class="d-flex align-items-center gap-3 text-decoration-none">
+                <span class="brand-mark"><i class="bi bi-cup-hot-fill"></i></span>
+                <span>
+                    <span class="d-block fw-bold brand-text">Sabores del Puerto</span>
+                    <small class="brand-sub">Restaurante Peruano</small>
+                </span>
+            </a>
+            <div class="nav-links d-flex align-items-center gap-2">
+                <a class="nav-link text-decoration-none" th:href="@{/productos-publicos}"><i class="bi bi-grid-3x3-gap-fill"></i> Productos</a>
+                <a class="nav-link text-decoration-none" th:href="@{/historia}"><i class="bi bi-journal-richtext"></i> Historia</a>
+                <a class="nav-link text-decoration-none" th:href="@{/contacto}"><i class="bi bi-chat-dots-fill"></i> Contacto</a>
+                <a class="nav-link text-decoration-none" th:href="@{/manual-usuario}"><i class="bi bi-question-circle-fill"></i> Manual</a>
             </div>
-            <div class="col-md-6">
-                <div class="card h-100 border-success">
-                    <div class="card-body text-center p-4">
-                        <i class="bi bi-box-seam fs-1 text-success"></i>
-                        <h5 class="mt-3">Gestion de Productos</h5>
-                        <p class="text-muted">Administra medicamentos, vacunas, antiparasitarios y demas productos.</p>
-                        <a th:href="@{/productos}" class="btn btn-success">
-                            <i class="bi bi-arrow-right-circle"></i> Ir a Productos
-                        </a>
-                    </div>
-                </div>
+            <a th:href="@{/login}" class="btn btn-main desktop-login">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Login
+            </a>
+            <button class="nav-menu-toggle" type="button" aria-label="Abrir menu" aria-controls="mobileNav" aria-expanded="false">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            </div>
+            <div class="mobile-nav-panel" id="mobileNav">
+                <a class="nav-link text-decoration-none" th:href="@{/productos-publicos}"><i class="bi bi-grid-3x3-gap-fill"></i> Productos</a>
+                <a class="nav-link text-decoration-none" th:href="@{/historia}"><i class="bi bi-journal-richtext"></i> Historia</a>
+                <a class="nav-link text-decoration-none" th:href="@{/contacto}"><i class="bi bi-chat-dots-fill"></i> Contacto</a>
+                <a class="nav-link text-decoration-none" th:href="@{/manual-usuario}"><i class="bi bi-question-circle-fill"></i> Manual</a>
+                <a th:href="@{/login}" class="btn btn-main"><i class="bi bi-box-arrow-in-right me-1"></i> Login</a>
             </div>
         </div>
-    </div>
-    <div th:replace="~{layout :: footer}"></div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="eyebrow mb-3"><i class="bi bi-geo-alt-fill"></i> Cocina peruana con alma marina</div>
+                <h1 class="font-display mb-4">Sabores del Puerto</h1>
+                <p class="hero-copy mb-4">
+                    Un restaurante peruano que acerca platos frescos, criollos y marinos a clientes que ahora podran consultar sus productos desde una experiencia digital clara, moderna y facil de usar.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#productos" class="btn btn-main"><i class="bi bi-search me-1"></i> Ver productos</a>
+                    <a th:href="@{/login}" class="btn btn-ghost"><i class="bi bi-person-lock me-1"></i> Acceder al sistema</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="productos" class="section-band menu-strip">
+            <div class="container">
+                <div class="row align-items-end mb-4 g-3">
+                    <div class="col-lg-7">
+                        <span class="eyebrow"><i class="bi bi-stars"></i> Productos destacados</span>
+                        <h2 class="section-title font-display mt-3 mb-0">Lo que los clientes vienen a buscar</h2>
+                    </div>
+                    <div class="col-lg-5">
+                        <p class="mb-0" style="color: rgba(255,255,255,0.72);">
+                            La web ayudara a mostrar platos, precios y categorias para que el restaurante tenga mayor presencia digital y los usuarios encuentren rapido lo que venden.
+                        </p>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <article class="dish-card">
+                            <div class="dish-img" style="background-image: url('https://images.unsplash.com/photo-1534939561126-855b8675edd7?auto=format&fit=crop&w=900&q=80');"></div>
+                            <div class="p-4">
+                                <h5 class="fw-bold">Ceviches y marinos</h5>
+                                <p class="mb-0" style="color: rgba(255,255,255,0.7);">Preparaciones frescas inspiradas en el puerto, con sabor peruano y presentacion directa.</p>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="dish-card">
+                            <div class="dish-img" style="background-image: url('https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=80');"></div>
+                            <div class="p-4">
+                                <h5 class="fw-bold">Criollos de casa</h5>
+                                <p class="mb-0" style="color: rgba(255,255,255,0.7);">Platos contundentes, familiares y listos para consultarse desde el catalogo digital.</p>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="dish-card">
+                            <div class="dish-img" style="background-image: url('https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80');"></div>
+                            <div class="p-4">
+                                <h5 class="fw-bold">Bebidas y acompanamientos</h5>
+                                <p class="mb-0" style="color: rgba(255,255,255,0.7);">Complementos para que el cliente pueda revisar opciones antes de visitar o pedir.</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="historia" class="story-panel">
+            <div class="container-fluid px-0">
+                <div class="row g-0 align-items-stretch">
+                    <div class="col-lg-6 story-photo"></div>
+                    <div class="col-lg-6">
+                        <div class="p-4 p-lg-5 h-100 d-flex flex-column justify-content-center">
+                            <span class="eyebrow" style="color: var(--chili);"><i class="bi bi-bookmark-heart-fill"></i> Nuestra historia</span>
+                            <h2 class="section-title font-display mt-3">Del sabor tradicional a una nueva presencia digital</h2>
+                            <p class="mt-3 text-secondary" style="line-height: 1.8;">
+                                Sabores del Puerto nace como un restaurante peruano cercano, de comida con identidad y trato familiar. Durante mucho tiempo su relacion con los clientes dependio del boca a boca, las visitas presenciales y la recomendacion de quienes ya conocian sus platos.
+                            </p>
+                            <p class="text-secondary" style="line-height: 1.8;">
+                                Hoy el restaurante esta dando un paso importante: construir una pagina web que permita consultar productos, organizar mejor su informacion y ofrecer una experiencia mas accesible para clientes nuevos y frecuentes.
+                            </p>
+                            <div class="row g-3 mt-2">
+                                <div class="col-sm-6">
+                                    <div class="feature">
+                                        <strong>Identidad peruana</strong>
+                                        <p class="mb-0 text-secondary small">Sazon criolla y marina como punto de partida.</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="feature">
+                                        <strong>Catalogo consultable</strong>
+                                        <p class="mb-0 text-secondary small">Productos visibles para atraer y orientar clientes.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <a th:href="@{/login}" class="btn btn-main"><i class="bi bi-box-arrow-in-right me-1"></i> Ir al login</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="section-band cta-band">
+            <div class="container">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="eyebrow"><i class="bi bi-megaphone-fill"></i> Nuevo canal digital</span>
+                        <h2 class="section-title font-display mt-3 mb-3">Una web para que Sabores del Puerto sea mas facil de encontrar</h2>
+                        <p class="mb-0" style="color: rgba(255,255,255,0.78);">
+                            Desde aqui los usuarios podran llegar al sistema, consultar productos y conocer mejor la propuesta del restaurante.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a th:href="@{/login}" class="btn btn-light fw-bold px-4 py-3" style="border-radius: 8px;">
+                            <i class="bi bi-person-circle me-1"></i> Entrar al sistema
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>Sabores del Puerto - Restaurante Peruano</span>
+            <span>Catalogo, gestion y presencia digital</span>
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var toggle = document.querySelector('.nav-menu-toggle');
+            var panel = document.getElementById('mobileNav');
+            if (!toggle || !panel) return;
+
+            toggle.addEventListener('click', function () {
+                var open = panel.classList.toggle('show');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            panel.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    panel.classList.remove('show');
+                    toggle.setAttribute('aria-expanded', 'false');
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

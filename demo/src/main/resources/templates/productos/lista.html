@@ -1,67 +1,268 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{layout :: head('Lista de Productos')}"></head>
-<body>
-    <div th:replace="~{layout :: navbar}"></div>
-    <div class="container mt-4">
-        <!-- Mensaje de exito -->
-        <div th:if="${msgExito}" class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle"></i> <span th:text="${msgExito}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('CRUD - Productos')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3><i class="bi bi-box-seam"></i> Lista de Productos</h3>
-            <a th:href="@{/productos/nuevo}" class="btn btn-success">
-                <i class="bi bi-plus-circle"></i> Nuevo Producto
-            </a>
-        </div>
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
 
-        <div class="table-responsive">
-            <table class="table table-striped table-hover">
-                <thead class="table-success">
-                    <tr>
-                        <th>#</th>
-                        <th>Nombre</th>
-                        <th>Categoria</th>
-                        <th>Unidad</th>
-                        <th>Precio Unit.</th>
-                        <th>Stock</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="p, stat : ${productos}">
-                        <td th:text="${stat.count}"></td>
-                        <td th:text="${p.nomproducto}"></td>
-                        <td th:text="${p.categoria != null ? p.categoria.nomcategoria : '-'}"></td>
-                        <td th:text="${p.unidadMedida != null ? p.unidadMedida.nomunidadMedida : '-'}"></td>
-                        <td th:text="${p.precioUnitario != null ? #numbers.formatCurrency(p.precioUnitario) : '-'}"></td>
-                        <td th:text="${p.stockActual != null ? p.stockActual : '-'}"></td>
-                        <td>
-                            <span class="badge" th:classappend="${p.estado == '1'} ? 'bg-success' : 'bg-secondary'"
-                                  th:text="${p.estado == '1'} ? 'Activo' : 'Inactivo'"></span>
-                        </td>
-                        <td>
-                            <a th:href="@{/productos/editar/{id}(id=${p.idproducto})}" class="btn btn-sm btn-warning">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <a th:href="@{/productos/eliminar/{id}(id=${p.idproducto})}"
-                               class="btn btn-sm btn-danger"
-                               onclick="return confirm('Seguro que desea desactivar este producto?')">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(productos)}">
-                        <td colspan="8" class="text-center text-muted">No hay productos registrados</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <!-- Background image -->
+    <div class="admin-carousel-bg">
+        <div class="bg-dark-carousel" style="height: 100%; background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.4);"></div>
+        <div class="bg-light-carousel" style="display: none; height: 100%; background-image: url('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.7);"></div>
     </div>
-    <div th:replace="~{layout :: footer}"></div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('productos', 'crud')}"></aside>
+
+        <main class="admin-content">
+            <div class="admin-content-inner admin-content-overlay">
+
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="fw-bold mb-0"><i class="bi bi-box-seam" style="color: var(--gold);"></i> Productos</h2>
+                        <p class="text-muted mb-0">Gestion del catalogo (CRUD)</p>
+                    </div>
+                    <a th:href="@{/productos/nuevo}" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Nuevo Producto
+                    </a>
+                </div>
+
+                <!-- Toolbar de busqueda + filtros -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-5">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-search text-muted"></i>
+                                    </span>
+                                    <input type="text" id="buscadorProductos" class="form-control"
+                                           placeholder="Buscar por nombre o descripcion...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filtroCategoria" class="form-select">
+                                    <option value="">Todas las categorias</option>
+                                    <option th:each="cat : ${categorias}"
+                                            th:value="${cat.nomcategoria}"
+                                            th:text="${cat.nomcategoria}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filtroEstado" class="form-select">
+                                    <option value="">Todos los estados</option>
+                                    <option value="Activo">Activos</option>
+                                    <option value="Inactivo">Inactivos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <span class="badge bg-success fs-6" id="contadorResultados">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 table-fixed" id="tablaProductos">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 70px;">
+                                            <span id="ordenIdProducto"
+                                                  role="button"
+                                                  tabindex="0"
+                                                  style="cursor: pointer; color: var(--gold);"
+                                                  title="LIFO: ultimos registros primero">#</span>
+                                        </th>
+                                        <th style="width: 22%;">Producto</th>
+                                        <th class="text-center" style="width: 15%;">Categoria</th>
+                                        <th class="text-center" style="width: 22%;">Descripcion</th>
+                                        <th class="text-center" style="width: 13%;">Marca</th>
+                                        <th class="text-center" style="width: 12%;">Precio</th>
+                                        <th class="text-center" style="width: 80px;">Estado</th>
+                                        <th class="text-center" style="width: 110px;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p, stat : ${productos}" class="fila-producto"
+                                        th:attr="data-producto-id=${p.idproducto}">
+                                        <td class="text-center text-muted" th:text="${p.idproducto}"></td>
+                                        <td class="cell-truncate">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="user-avatar-sm flex-shrink-0" style="background: rgba(212, 175, 55, 0.12); color: var(--gold); font-size: 1rem;">
+                                                    <i class="bi bi-egg-fried"></i>
+                                                </div>
+                                                <span class="fw-semibold" th:title="${p.nomproducto}" th:text="${p.nomproducto}"></span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center cell-truncate" th:title="${p.categoria != null ? p.categoria.nomcategoria : '-'}"
+                                            th:text="${p.categoria != null ? p.categoria.nomcategoria : '-'}">
+                                        </td>
+                                        <td class="text-center cell-truncate" th:title="${p.descripcion != null ? p.descripcion : '-'}"
+                                            th:text="${p.descripcion != null ? p.descripcion : '-'}">
+                                        </td>
+                                        <td class="text-center cell-truncate" th:title="${p.marca != null ? p.marca : '-'}"
+                                            th:text="${p.marca != null ? p.marca : '-'}">
+                                        </td>
+                                        <td class="text-center fw-bold" style="color: var(--gold);" th:text="${p.precioUnitario != null ? #numbers.formatCurrency(p.precioUnitario) : '-'}"></td>
+                                        <td class="text-center">
+                                            <span class="user-status-dot"
+                                                  th:classappend="${p.estado == '1'} ? 'bg-success' : 'bg-secondary'"></span>
+                                            <span th:text="${p.estado == '1'} ? 'Activo' : 'Inactivo'"></span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex gap-1 justify-content-center">
+                                                <a th:href="@{/productos/editar/{id}(id=${p.idproducto})}"
+                                                   class="btn btn-sm btn-outline-warning rounded-pill" title="Editar">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a th:href="@{/productos/eliminar/{id}(id=${p.idproducto})}"
+                                                   class="btn btn-sm btn-outline-danger rounded-pill"
+                                                   th:if="${p.estado == '1'}"
+                                                   onclick="return confirm('Seguro que desea desactivar este producto?')"
+                                                   title="Desactivar">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                                <a th:href="@{/productos/activar/{id}(id=${p.idproducto})}"
+                                                   class="btn btn-sm btn-outline-success rounded-pill"
+                                                   th:if="${p.estado == '0'}"
+                                                   title="Activar">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr id="filaVacia" style="display:none">
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            <i class="bi bi-emoji-frown fs-4"></i>
+                                            <div>No se encontraron resultados</div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(productos)}">
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            No hay productos registrados
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto Restaurante &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+<script>
+    (function () {
+        var input = document.getElementById('buscadorProductos');
+        var filtroCategoria = document.getElementById('filtroCategoria');
+        var filtroEstado = document.getElementById('filtroEstado');
+        var contador = document.getElementById('contadorResultados');
+        var filaVacia = document.getElementById('filaVacia');
+        var tablaBody = document.querySelector('#tablaProductos tbody');
+        var ordenIdProducto = document.getElementById('ordenIdProducto');
+        var modoOrden = 'LIFO';
+
+        function obtenerFilas() {
+            return Array.prototype.slice.call(document.querySelectorAll('.fila-producto'));
+        }
+
+        function ordenarFilas() {
+            if (!tablaBody) return;
+
+            obtenerFilas()
+                .sort(function (a, b) {
+                    var idA = Number(a.getAttribute('data-producto-id') || 0);
+                    var idB = Number(b.getAttribute('data-producto-id') || 0);
+                    return modoOrden === 'FIFO' ? idA - idB : idB - idA;
+                })
+                .forEach(function (fila) {
+                    if (filaVacia && filaVacia.parentNode === tablaBody) {
+                        tablaBody.insertBefore(fila, filaVacia);
+                    } else {
+                        tablaBody.appendChild(fila);
+                    }
+                });
+
+            if (ordenIdProducto) {
+                ordenIdProducto.title = modoOrden === 'FIFO'
+                    ? 'FIFO: primeros registros primero'
+                    : 'LIFO: ultimos registros primero';
+                ordenIdProducto.setAttribute('aria-label', ordenIdProducto.title);
+                ordenIdProducto.style.color = modoOrden === 'FIFO' ? '#ffc107' : 'var(--gold)';
+            }
+        }
+
+        function actualizarResultados() {
+            var visibles = 0;
+            obtenerFilas().forEach(function (fila) {
+                if (fila.style.display !== 'none') {
+                    visibles++;
+                }
+            });
+
+            contador.textContent = visibles;
+            if (filaVacia) filaVacia.style.display = visibles === 0 ? '' : 'none';
+        }
+
+        function filtrar() {
+            var texto = input.value.toLowerCase().trim();
+            var categoria = filtroCategoria.value;
+            var estado = filtroEstado.value;
+
+            obtenerFilas().forEach(function (fila) {
+                var celdas = fila.querySelectorAll('td');
+                var nombre = (celdas[1] ? celdas[1].textContent : '').toLowerCase();
+                var descripcion = (celdas[3] ? celdas[3].textContent : '').toLowerCase();
+                var catTd = (celdas[2] ? celdas[2].textContent : '').toLowerCase();
+                var estadoTd = celdas[6] ? celdas[6].textContent.trim() : '';
+
+                var coincideTexto = !texto
+                    || nombre.includes(texto)
+                    || descripcion.includes(texto);
+                var coincideCategoria = !categoria
+                    || catTd.toLowerCase() === categoria.toLowerCase();
+                var coincideEstado = !estado || estadoTd === estado;
+
+                if (coincideTexto && coincideCategoria && coincideEstado) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            ordenarFilas();
+            actualizarResultados();
+        }
+
+        if (input) input.addEventListener('keyup', filtrar);
+        if (filtroCategoria) filtroCategoria.addEventListener('change', filtrar);
+        if (filtroEstado) filtroEstado.addEventListener('change', filtrar);
+        if (ordenIdProducto) {
+            ordenIdProducto.addEventListener('click', function () {
+                modoOrden = modoOrden === 'LIFO' ? 'FIFO' : 'LIFO';
+                ordenarFilas();
+                actualizarResultados();
+            });
+            ordenIdProducto.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    ordenIdProducto.click();
+                }
+            });
+        }
+        filtrar();
+    })();
+</script>
 </body>
 </html>

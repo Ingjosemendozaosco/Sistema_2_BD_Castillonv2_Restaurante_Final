@@ -1,57 +1,583 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Iniciar Sesion')}"></head>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión — Sabores del Puerto Restaurante</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0a;
+      --bg-surface: #121212;
+      --gold: #d4af37;
+      --gold-hover: #f3e5ab;
+      --text-main: #ffffff;
+      --text-muted: #a0a0a0;
+      --border-color: rgba(212, 175, 55, 0.2);
+      --input-bg: #1a1a1a;
+      --accent-glow: rgba(212, 175, 55, 0.15);
+      --overlay-text: #ffffff;
+      --overlay-text-muted: rgba(255,255,255,0.5);
+    }
+
+    body.light-theme {
+      --bg-primary: #fcfbfa;
+      --bg-surface: #ffffff;
+      --gold: #b38f2d;
+      --gold-hover: #8c6d1c;
+      --text-main: #1c1a17;
+      --text-muted: #4a4a4a;
+      --border-color: rgba(179, 143, 45, 0.3);
+      --input-bg: #f0eeea;
+      --accent-glow: rgba(179, 143, 45, 0.12);
+      --overlay-text: #ffffff;
+      --overlay-text-muted: rgba(255,255,255,0.78);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.5s ease, color 0.5s ease;
+    }
+
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .split-container { height: 100vh; overflow: hidden; }
+
+    .image-side {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .image-side .carousel,
+    .image-side .carousel-inner,
+    .image-side .carousel-item {
+      position: absolute; inset: 0; height: 100%;
+    }
+
+    .image-side .carousel-item { background-size: cover; background-position: center; }
+
+    .image-side .carousel-item::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.15));
+      z-index: 0;
+    }
+
+    body.light-theme .image-side .carousel-item::after {
+      background: linear-gradient(to right, rgba(20, 12, 8, 0.82), rgba(20, 12, 8, 0.38));
+    }
+
+    .image-side::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(212, 175, 55, 0.015) 40px, rgba(212, 175, 55, 0.015) 41px);
+      z-index: 2; pointer-events: none;
+    }
+
+    .image-side .overlay-content { position: relative; z-index: 3; }
+
+    .image-side .overlay-content h1,
+    .image-side .overlay-content h2,
+    .image-side .overlay-content h3,
+    .image-side .overlay-content .font-serif,
+    .image-side .overlay-content p,
+    .image-side .overlay-content span {
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    body.light-theme .glass-card {
+      background: rgba(10, 8, 6, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .form-control-premium {
+      background-color: var(--input-bg) !important;
+      border: 1px solid var(--border-color) !important;
+      color: var(--text-main) !important;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      height: 48px;
+    }
+
+    .form-control-premium:focus {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 4px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.1) !important;
+      background-color: var(--input-bg) !important;
+    }
+
+    .form-control-premium::placeholder { color: var(--text-muted); opacity: 0.6; font-size: 0.85rem; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #c09a2e);
+      color: #000000;
+      font-weight: 600;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      height: 48px;
+      font-size: 0.9rem;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, var(--gold-hover), var(--gold));
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px var(--accent-glow);
+      color: #000000;
+    }
+
+    .btn-gold::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: linear-gradient(45deg, transparent 45%, rgba(255, 255, 255, 0.25) 50%, transparent 55%);
+      animation: buttonShimmer 4s infinite ease-in-out;
+    }
+
+    @keyframes buttonShimmer {
+      0% { transform: translate(-30%, -30%) rotate(25deg); }
+      100% { transform: translate(30%, 30%) rotate(25deg); }
+    }
+
+    .btn-gold.loading { pointer-events: none; opacity: 0.85; }
+    .btn-gold.loading .btn-text { opacity: 0; }
+    .btn-gold.loading::after {
+      content: '';
+      position: absolute; width: 22px; height: 22px;
+      border: 3px solid rgba(0,0,0,0.15);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      background: none; transform: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .tweaks-panel {
+      position: fixed; top: 24px; right: 24px;
+      z-index: 1000;
+      background: rgba(18, 12, 12, 0.9);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      border-radius: 50%;
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      transition: all 0.3s ease;
+    }
+
+    body.light-theme .tweaks-panel {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+
+    .home-link {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 1000;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: rgba(18, 12, 12, 0.9);
+      color: var(--gold);
+      text-decoration: none;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .home-link:hover {
+      color: var(--gold-hover);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    body.light-theme .home-link {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+
+    .stat-item { text-align: center; padding: 0.5rem 0.75rem; border-right: 1px solid var(--border-color); }
+    .stat-item:last-child { border-right: none; }
+    .stat-number { font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+    .stat-label { font-size: 0.7rem; color: var(--overlay-text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    .accent-dot {
+      width: 6px; height: 6px; background: var(--gold); border-radius: 50%;
+      display: inline-block; animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    .deco-line { height: 2px; background: linear-gradient(90deg, var(--gold), transparent); width: 60px; margin: 0.5rem 0; }
+
+    .carousel-indicators-custom {
+      position: absolute; bottom: 16px; left: 50%;
+      transform: translateX(-50%); z-index: 5;
+      display: flex; gap: 6px;
+    }
+
+    .carousel-indicators-custom button {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      border: none; padding: 0; cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .carousel-indicators-custom button.active {
+      background: var(--gold); width: 28px; border-radius: 5px;
+    }
+
+    body.light-theme .carousel-indicators-custom button { background: rgba(0,0,0,0.2); }
+    body.light-theme .carousel-indicators-custom button.active { background: var(--gold); }
+
+    @media (max-width: 991.98px) {
+      .stat-row { display: none; }
+      .image-side { min-height: 200px; }
+      .image-side .carousel { display: none; }
+      html, body { overflow: auto; }
+      .split-container { height: auto; min-height: 100vh; }
+    }
+
+    /* --- Bloqueo alert --- */
+    .blocked-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(10,10,10,0.95);
+      animation: pulse-bloq 1.2s ease-in-out infinite alternate;
+    }
+    .blocked-overlay.stop { animation: none; background: rgba(80,8,8,0.95); }
+    .blocked-overlay.stop .blocked-box { color: #f0f0f0; }
+    .blocked-overlay.stop .btn-bloq { background: #dc2626; color: #fff; }
+
+    @keyframes pulse-bloq {
+      0% { background: rgba(10,10,10,0.95); }
+      100% { background: rgba(180,20,20,0.92); }
+    }
+
+    .blocked-box {
+      text-align: center; max-width: 520px; padding: 2.5rem;
+    }
+    .blocked-box .bi-shield-exclamation { font-size: 4rem; margin-bottom: 1rem; }
+    .blocked-box h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .blocked-box p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    .btn-bloq {
+      display: inline-block; padding: 12px 44px; border-radius: 10px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      border: none; transition: transform 0.2s;
+      background: #dc2626; color: #fff;
+    }
+    .btn-bloq:hover { transform: scale(1.05); }
+    .btn-bloq:active { transform: scale(0.95); }
+
+    .whatsapp-contact {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 1000;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: #25d366;
+      color: #07130b;
+      box-shadow: 0 16px 36px rgba(37, 211, 102, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .whatsapp-contact:hover {
+      color: #07130b;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px rgba(37, 211, 102, 0.38);
+    }
+
+    .whatsapp-modal .modal-content {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+    }
+
+    .whatsapp-qr {
+      width: min(100%, 280px);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      padding: 0.5rem;
+    }
+
+    body.light-theme .whatsapp-modal .modal-content {
+      background: #fff;
+    }
+  </style>
+</head>
 <body>
-    <div class="container">
-        <div class="row justify-content-center mt-5">
-            <div class="col-md-5 col-lg-4">
-                <div class="card shadow">
-                    <div class="card-body p-4">
-                        <h3 class="text-center mb-4">
-                            <i class="bi bi-heart-pulse-fill text-primary"></i><br>
-                            Iniciar Sesion
-                        </h3>
+  <a th:href="@{/}" class="home-link" aria-label="Volver al home" title="Volver al home">
+    <i class="bi bi-cup-hot-fill fs-5"></i>
+  </a>
+  <button type="button" class="whatsapp-contact" data-bs-toggle="modal" data-bs-target="#whatsappModal"
+          aria-label="Contactarnos por WhatsApp" title="Contactarnos por WhatsApp">
+    <i class="bi bi-whatsapp fs-4"></i>
+  </button>
 
-                        <!-- Mensajes -->
-                        <div th:if="${msgError}" class="alert alert-danger" role="alert">
-                            <i class="bi bi-exclamation-triangle"></i> <span th:text="${msgError}"></span>
-                        </div>
-                        <div th:if="${msgExito}" class="alert alert-success" role="alert">
-                            <i class="bi bi-check-circle"></i> <span th:text="${msgExito}"></span>
-                        </div>
+  <div class="container-fluid p-0">
+    <div class="row g-0 split-container">
 
-                        <form th:action="@{/login}" method="post">
-                            <div class="mb-3">
-                                <label for="username" class="form-label">Usuario</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
-                                    <input type="text" class="form-control" id="username" name="username"
-                                           placeholder="Ingrese su usuario" required autofocus>
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Clave</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                                    <input type="password" class="form-control" id="password" name="password"
-                                           placeholder="Ingrese su clave" required>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-box-arrow-in-right"></i> Ingresar
-                            </button>
-                        </form>
-
-                        <div class="text-center mt-3">
-                            <small>No tienes cuenta?
-                                <a th:href="@{/registro}" class="text-decoration-none">Registrate aqui</a>
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <!-- LEFT: Carousel 60% -->
+      <div class="col-lg-7 image-side p-5" style="z-index: 1;">
+        <div id="loginCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+          <div class="carousel-inner h-100">
+            <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80');"></div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80');"></div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80');"></div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=80');"></div>
+          </div>
         </div>
+        <div class="carousel-indicators-custom">
+          <button type="button" data-bs-target="#loginCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#loginCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#loginCarousel" data-bs-slide-to="2"></button>
+          <button type="button" data-bs-target="#loginCarousel" data-bs-slide-to="3"></button>
+        </div>
+
+        <div class="overlay-content d-flex flex-column align-items-center justify-content-center h-100" style="position: relative;">
+          <div class="position-absolute top-0 start-0 p-4">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: var(--gold); color: #000; box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);">
+                <i class="bi bi-cup-hot-fill" style="font-size: 1.3rem;"></i>
+              </div>
+              <div>
+                <span class="fs-3 font-serif fw-bold d-block" style="letter-spacing: 2px; color: var(--overlay-text);">Sabores del Puerto</span>
+                <span class="text-uppercase" style="font-size: 9px; letter-spacing: 4px; color: var(--gold);">Restaurante Peruano</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-5" style="max-width: 580px;">
+            <div class="d-flex align-items-center gap-2 mb-4">
+              <span class="accent-dot"></span>
+              <span class="text-uppercase" style="font-size: 13px; letter-spacing: 4px; color: var(--gold);">Alta Cocina</span>
+            </div>
+            <p class="font-serif mb-3" style="font-size: 1.65rem; line-height: 1.4; font-style: italic; color: var(--overlay-text);">
+              "Donde cada plato cuenta una historia de tradición y sabor."
+            </p>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="d-flex" style="color: var(--gold); gap: 4px; font-size: 1.15rem;">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+              </div>
+              <span style="font-size: 13px; color: var(--overlay-text-muted);">Excelencia Gastronómica 2024</span>
+            </div>
+            <div class="deco-line"></div>
+            <div style="margin-top: 1.25rem;">
+              <p style="font-size: 0.95rem; color: var(--overlay-text-muted); line-height: 1.7;">
+                Sistema integral de gestión para restaurantes. Controla pedidos, inventario, mesas, reservas y más desde un solo lugar.
+              </p>
+            </div>
+            <div class="row g-3 mt-3 stat-row">
+              <div class="col-3 stat-item">
+                <div class="stat-number" th:text="${totalPlatos}">0</div>
+                <div class="stat-label">Platos</div>
+              </div>
+              <div class="col-3 stat-item">
+                <div class="stat-number" th:text="${totalClientes}">0</div>
+                <div class="stat-label">Clientes</div>
+              </div>
+              <div class="col-3 stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Digital</div>
+              </div>
+              <div class="col-3 stat-item" style="border-right: none;">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Soporte</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="position-absolute bottom-0 start-0 w-100 d-flex justify-content-between align-items-center p-4" style="font-size: 12px;">
+            <span style="color: var(--overlay-text-muted);">© 2026 Restaurante Peruano</span>
+            <span style="color: var(--overlay-text-muted);"><i class="bi bi-envelope me-1"></i> reservas@saboresdelpuerto.com</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Login Form 40% -->
+      <div class="col-lg-5 d-flex align-items-center justify-content-center p-4" style="position: relative; background: var(--bg-primary);">
+        <div class="w-100 position-relative text-center" style="max-width: 360px;">
+
+          <div class="d-block d-lg-none mb-4">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+              <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background-color: var(--gold); color: #000;">
+                <i class="bi bi-cup-hot-fill" style="font-size: 1rem;"></i>
+              </div>
+              <span class="fs-5 font-serif fw-bold">Sabores del Puerto</span>
+            </div>
+            <span class="badge border" style="font-size: 10px; color: var(--gold) !important; border-color: var(--gold) !important; padding: 6px 12px;">RESTAURANTE</span>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+              <span class="accent-dot"></span>
+              <span class="text-uppercase" style="font-size: 10px; letter-spacing: 3px; color: var(--gold);">Acceso Privado</span>
+            </div>
+            <h1 class="h3 font-serif fw-bold mb-2">Bienvenido</h1>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Ingresa a tu cuenta</p>
+          </div>
+
+          <form th:action="@{/login}" method="post" id="loginForm" class="text-start">
+            <div class="mb-3">
+              <label for="username" class="form-label fw-medium mb-2" style="font-size: 0.85rem; color: var(--text-main);">
+                <i class="bi bi-person me-1" style="color: var(--gold);"></i> Usuario
+              </label>
+              <input type="text" class="form-control form-control-premium" id="username" name="username" placeholder="Usuario" required autofocus>
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label for="password" class="form-label fw-medium" style="font-size: 0.85rem; color: var(--text-main);">
+                  <i class="bi bi-lock me-1" style="color: var(--gold);"></i> Contraseña
+                </label>
+                <span style="font-size: 10px; color: var(--text-muted);">Mín. 8</span>
+              </div>
+              <div class="input-group">
+                <input type="password" class="form-control form-control-premium" id="password" name="password" placeholder="••••••••" required>
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()" style="border-color: var(--border-color); color: var(--text-muted); background: var(--input-bg); border-left: none; padding: 0 14px;">
+                  <i class="bi bi-eye" id="toggleIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold w-100 text-uppercase d-flex align-items-center justify-content-center gap-2" id="loginBtn" style="letter-spacing: 1px;">
+              <span class="btn-text"><i class="bi bi-box-arrow-in-right"></i> Ingresar</span>
+            </button>
+          </form>
+
+          <div class="text-center mt-3 pt-3" style="border-top: 1px solid var(--border-color);">
+            <p style="color: var(--text-muted); font-size: 0.85rem;">
+              ¿Sin cuenta? <a th:href="@{/registro}" style="color: var(--gold); text-decoration: none; font-weight: 600;">Regístrate</a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </div>
+
+  <div th:if="${msgError != null && msgError.contains('bloqueada')}" class="blocked-overlay" id="blockedOverlay">
+    <div class="blocked-box">
+      <i class="bi bi-shield-exclamation d-block" style="color: #dc2626;"></i>
+      <h2 style="color: #dc2626;">¡Cuenta Bloqueada!</h2>
+      <p>Usuario bloqueado por incumplimiento de nuestras normas.<br>Comuníquese con el administrador del sistema.</p>
+      <button class="btn-bloq" onclick="dismissBlocked()">Entendido</button>
+    </div>
+  </div>
+
+  <div class="modal fade whatsapp-modal" id="whatsappModal" tabindex="-1" aria-labelledby="whatsappModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title font-serif fw-bold" id="whatsappModalLabel">Soporte por WhatsApp</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body text-center pt-2">
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Escanea el codigo QR si tienes problemas para ingresar o necesitas ayuda con tu cuenta o Contactar al +51 951 561 926.</p>
+          <img th:src="@{/img/Codigo_QR_WSP.jpeg}" class="whatsapp-qr" alt="Codigo QR de WhatsApp">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tweaks-panel">
+    <button onclick="toggleTheme()" id="themeToggle" class="btn btn-sm d-flex align-items-center justify-content-center" style="width: 100%; height: 100%; border: none; background: transparent; color: var(--gold); padding: 0;">
+      <i class="bi bi-sun fs-5" id="themeIcon"></i>
+    </button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <div th:replace="~{fragments/notificaciones :: notificaciones}"></div>
+  <div th:replace="~{fragments/notificaciones :: prevenirDoubleSubmit}"></div>
+
+  <script>
+    function togglePassword() {
+      var input = document.getElementById('password');
+      var icon = document.getElementById('toggleIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-theme');
+      var icon = document.getElementById('themeIcon');
+      if (document.body.classList.contains('light-theme')) {
+        icon.classList.remove('bi-sun');
+        icon.classList.add('bi-moon-stars');
+      } else {
+        icon.classList.remove('bi-moon-stars');
+        icon.classList.add('bi-sun');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function() {
+      document.getElementById('loginBtn').classList.add('loading');
+    });
+
+    function dismissBlocked() {
+      var el = document.getElementById('blockedOverlay');
+      if (el) {
+        el.classList.add('stop');
+        setTimeout(function() { el.style.display = 'none'; }, 300);
+      }
+    }
+  </script>
 </body>
 </html>

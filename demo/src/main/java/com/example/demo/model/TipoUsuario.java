@@ -8,24 +8,24 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "TIPO_ACCESO")
-public class TipoAcceso {
+@Table(name = "tipo_usuario")
+public class TipoUsuario {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "IDTIPO_ACCESO")
+	@Column(name = "IDTIPO_USUARIO")
 	private Integer idtipoAcceso;
 
-	@Column(name = "NOMTIPO_ACCESO", length = 30)
+	@Column(name = "NOMUSUARIO", length = 90)
 	private String nomtipoAcceso;
 
 	@Column(name = "ESTADO", length = 1)
 	private String estado;
 
-	public TipoAcceso() {
+	public TipoUsuario() {
 	}
 
-	public TipoAcceso(Integer idtipoAcceso) {
+	public TipoUsuario(Integer idtipoAcceso) {
 		this.idtipoAcceso = idtipoAcceso;
 	}
 

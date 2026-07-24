@@ -17,11 +17,31 @@ public class HomeController {
 	}
 
 	@GetMapping("/")
-	public String raiz(Authentication authentication) {
-		if (authentication == null || !authentication.isAuthenticated()) {
-			return "redirect:/login";
-		}
+	public String landing() {
+		return "home";
+	}
 
+	@GetMapping("/productos-publicos")
+	public String productosPublicos() {
+		return "productos_publicos";
+	}
+
+	@GetMapping("/historia")
+	public String historia() {
+		return "historia";
+	}
+
+	@GetMapping("/contacto")
+	public String contacto() {
+		return "contacto";
+	}
+
+	@GetMapping("/manual-usuario")
+	public String manualUsuario() {
+		return "manual_usuario";
+	}
+
+	private String redirigirPorRol(Authentication authentication) {
 		Usuario usuario = usuarioRepository.findByLogeo(authentication.getName()).orElse(null);
 		boolean esAdmin = usuario != null
 				&& usuario.getTipoAcceso() != null
@@ -35,6 +55,9 @@ public class HomeController {
 
 	@GetMapping("/home")
 	public String home(Authentication authentication) {
-		return raiz(authentication);
+		if (authentication == null || !authentication.isAuthenticated()) {
+			return "redirect:/";
+		}
+		return redirigirPorRol(authentication);
 	}
 }

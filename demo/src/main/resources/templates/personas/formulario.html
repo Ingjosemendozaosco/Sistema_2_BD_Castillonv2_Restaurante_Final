@@ -1,115 +1,338 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{layout :: head('Formulario de Persona')}"></head>
-<body>
-    <div th:replace="~{layout :: navbar}"></div>
-    <div class="container mt-4">
-        <div class="row justify-content-center">
-            <div class="col-md-10 col-lg-8">
-                <div class="card shadow">
-                    <div class="card-header bg-primary text-white">
-                        <h4 class="mb-0">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/layout_admin :: head('Formulario - Cliente')}"></head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+    <nav th:replace="~{admin/layout_admin :: topbar}"></nav>
+
+    <!-- Background image -->
+    <div class="admin-carousel-bg">
+        <div class="bg-dark-carousel" style="height: 100%; background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.4);"></div>
+        <div class="bg-light-carousel" style="display: none; height: 100%; background-image: url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; filter: brightness(0.7);"></div>
+    </div>
+
+    <div class="admin-main">
+        <aside th:replace="~{admin/layout_admin :: sidebar('clientes', 'crud')}"></aside>
+
+        <!-- ====== Contenido ====== -->
+        <main class="admin-content">
+            <div class="admin-content-inner admin-content-overlay">
+
+                <!-- Encabezado -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-center mb-3 gap-2">
+                    <a th:href="@{/personas}" class="btn btn-outline-light rounded-pill">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                    <div>
+                        <h2 class="fw-bold mb-0" style="color: var(--gold);">
                             <span th:if="${esNuevo}"><i class="bi bi-person-plus"></i> Nueva Persona</span>
                             <span th:unless="${esNuevo}"><i class="bi bi-pencil-square"></i> Editar Persona</span>
-                        </h4>
+                        </h2>
+                        <p style="color: rgba(255,255,245,0.6); margin-bottom: 0;">Complete los campos del formulario</p>
                     </div>
-                    <div class="card-body p-4">
-                        <form th:action="${esNuevo} ? @{/personas/guardar} : @{/personas/actualizar}"
-                              th:object="${persona}" method="post">
+                </div>
 
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Nombres *</label>
-                                    <input type="text" class="form-control" th:field="*{nombre}" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Apellido Paterno *</label>
-                                    <input type="text" class="form-control" th:field="*{apePaterno}" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Apellido Materno *</label>
-                                    <input type="text" class="form-control" th:field="*{apeMaterno}" required>
-                                </div>
-                            </div>
+                <!-- Formulario -->
+                <form th:action="${esNuevo} ? @{/personas/guardar} : @{/personas/actualizar}"
+                      th:object="${persona}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" th:if="${not esNuevo}" th:field="*{idpersona}"/>
 
-                            <div class="row">
-                                <div class="col-md-3 mb-3">
-                                    <label class="form-label">DNI (8 digitos)</label>
-                                    <input type="text" class="form-control" th:field="*{dni}" maxlength="8">
-                                </div>
-                                <div class="col-md-3 mb-3">
-                                    <label class="form-label">Fecha Nacimiento</label>
-                                    <input type="date" class="form-control" th:field="*{fechnac}">
-                                </div>
-                                <div class="col-md-3 mb-3">
-                                    <label class="form-label">Genero</label>
-                                    <select class="form-select" th:field="*{genero}">
-                                        <option value="">-- Seleccionar --</option>
-                                        <option value="M">Masculino</option>
-                                        <option value="F">Femenino</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3 mb-3">
-                                    <label class="form-label">Estado Civil</label>
-                                    <select class="form-select" th:field="*{estCivil}">
-                                        <option value="">-- Seleccionar --</option>
-                                        <option value="S">Soltero</option>
-                                        <option value="C">Casado</option>
-                                        <option value="D">Divorciado</option>
-                                        <option value="V">Viudo</option>
-                                    </select>
-                                </div>
-                            </div>
+                    <!-- Datos personales -->
+                    <h6 class="fw-bold mb-3" style="color: var(--gold);"><i class="bi bi-person-vcard"></i> Datos Personales</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Nombres <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{nombre}" required
+                                   data-only-letters pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="No debe contener numeros ni caracteres especiales"
+                                   placeholder="Ej: Juan">
+                            <div class="val-msg" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" style="color: #f87171;"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Apellido Paterno <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{apePaterno}" required
+                                   data-only-letters pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="No debe contener numeros ni caracteres especiales"
+                                   placeholder="Ej: Perez">
+                            <div class="val-msg" th:if="${#fields.hasErrors('apePaterno')}" th:errors="*{apePaterno}" style="color: #f87171;"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Apellido Materno <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{apeMaterno}" required
+                                   data-only-letters pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="No debe contener numeros ni caracteres especiales"
+                                   placeholder="Ej: Lopez">
+                            <div class="val-msg" th:if="${#fields.hasErrors('apeMaterno')}" th:errors="*{apeMaterno}" style="color: #f87171;"></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">DNI (8 digitos)</label>
+                            <input type="text" class="form-control" th:field="*{dni}" maxlength="8"
+                                   inputmode="numeric" pattern="[0-9]{8}" data-only-digits
+                                   title="Debe contener exactamente 8 numeros" placeholder="12345678">
+                            <div class="val-msg" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}" style="color: #f87171;"></div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Fecha Nacimiento</label>
+                            <input type="text" class="form-control" th:field="*{fechnac}"
+                                   data-modern-datepicker placeholder="Selecciona fecha" autocomplete="off">
+                            <div class="val-msg" th:if="${#fields.hasErrors('fechnac')}" th:errors="*{fechnac}" style="color: #f87171;"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Estado Civil</label>
+                            <select class="form-select" th:field="*{estCivil}">
+                                <option value="">-- Seleccionar --</option>
+                                <option value="S">Soltero</option>
+                                <option value="C">Casado</option>
+                                <option value="D">Divorciado</option>
+                                <option value="V">Viudo</option>
+                            </select>
+                        </div>
+                    </div>
 
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Celular</label>
-                                    <input type="text" class="form-control" th:field="*{celular}" maxlength="10">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Correo</label>
-                                    <input type="email" class="form-control" th:field="*{correo}">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Distrito</label>
-                                    <select class="form-select" th:field="*{distrito.iddistrito}">
-                                        <option value="">-- Seleccionar --</option>
-                                        <option th:each="d : ${distritos}"
-                                                th:value="${d.iddistrito}"
-                                                th:text="${d.nomdistrito}"></option>
-                                    </select>
-                                </div>
-                            </div>
+                    <hr style="border-color: rgba(212,175,55,0.15);">
 
-                            <div class="mb-3">
-                                <label class="form-label">Direccion</label>
-                                <input type="text" class="form-control" th:field="*{direccion}">
-                            </div>
+                    <!-- Contacto y ubicacion -->
+                    <h6 class="fw-bold mb-3" style="color: var(--gold);"><i class="bi bi-geo-alt"></i> Contacto y Ubicacion</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Celular</label>
+                            <input type="text" class="form-control" th:field="*{celular}" maxlength="10"
+                                   inputmode="numeric" pattern="[0-9]{9,15}" data-only-digits
+                                   title="Debe contener solo numeros" placeholder="987654321">
+                            <div class="val-msg" th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}" style="color: #f87171;"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Correo</label>
+                            <input type="email" class="form-control" th:field="*{correo}"
+                                   placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: rgba(255,255,245,0.85);">Direccion</label>
+                        <input type="text" class="form-control" th:field="*{direccion}"
+                               placeholder="Av. / Jr. / Calle ...">
+                    </div>
 
-                            <div class="mb-3">
-                                <label class="form-label">Estado</label>
-                                <select class="form-select" th:field="*{estado}">
-                                    <option value="1">Activo</option>
-                                    <option value="0">Inactivo</option>
-                                </select>
-                            </div>
+                    <div class="row" th:unless="${esNuevo}">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Estado</label>
+                            <select class="form-select" th:field="*{estado}">
+                                <option value="1">Activo</option>
+                                <option value="0">Inactivo</option>
+                            </select>
+                            <small style="color: rgba(255,255,245,0.45);">Disponible solo al editar una persona</small>
+                        </div>
+                    </div>
 
-                            <div class="text-end">
-                                <a th:href="@{/personas}" class="btn btn-outline-secondary me-2">
-                                    <i class="bi bi-arrow-left"></i> Cancelar
-                                </a>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-check-circle"></i>
-                                    <span th:text="${esNuevo} ? 'Guardar' : 'Actualizar'">Guardar</span>
-                                </button>
-                            </div>
-                        </form>
+                    <hr style="border-color: rgba(212,175,55,0.15);">
+
+                    <!-- Datos de Acceso -->
+                    <h6 class="fw-bold mb-3" style="color: var(--gold);"><i class="bi bi-shield-lock"></i> Datos de Acceso</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Usuario <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="logeo"
+                                   th:value="${logeo}" placeholder="Nombre de usuario"
+                                   th:required="${esNuevo}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="color: rgba(255,255,245,0.85);">Clave <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="clave"
+                                   placeholder="Dejar en blanco para mantener la actual"
+                                   th:required="${esNuevo}">
+                            <small style="color: rgba(255,255,245,0.4);" th:unless="${esNuevo}">Dejar en blanco para conservar la clave actual</small>
+                        </div>
+                    </div>
+
+                    <hr style="border-color: rgba(212,175,55,0.15);">
+
+                    <div class="row align-items-end">
+                        <div class="col-md-12 mb-3 text-end">
+                            <a th:href="@{/personas}" class="btn btn-outline-light rounded-pill me-2">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success rounded-pill px-4">
+                                <i class="bi bi-check-circle"></i>
+                                <span th:text="${esNuevo} ? 'Guardar' : 'Actualizar'">Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
                     </div>
                 </div>
             </div>
-        </div>
+            <footer class="admin-footer">
+                <small>&copy; 2026 Sabores del Puerto Restaurante &mdash; Sistema de Gestion</small>
+            </footer>
+        </main>
     </div>
-    <div th:replace="~{layout :: footer}"></div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+
+<div th:replace="~{admin/layout_admin :: scripts}"></div>
+
+<script>
+(function() {
+    var form = document.querySelector('form');
+    if (!form) return;
+    var esNuevo = /*[[${esNuevo}]]*/ true;
+    var personaId = esNuevo ? null : (document.querySelector('[name="idpersona"]') ? document.querySelector('[name="idpersona"]').value : null);
+
+    var controller = {};
+
+    function msg(el, text, ok) {
+        var err = el.parentElement.querySelector('.val-msg');
+        if (!err) {
+            err = document.createElement('div');
+            err.className = 'val-msg small mt-1';
+            el.parentElement.appendChild(err);
+        }
+        err.textContent = text || '';
+        err.style.color = ok ? '#10b981' : '#f87171';
+        el.classList.toggle('is-invalid', !ok && text);
+        el.classList.toggle('is-valid', ok);
+    }
+
+    function limpiarMsg(el) {
+        var err = el.parentElement.querySelector('.val-msg');
+        if (err) err.textContent = '';
+        el.classList.remove('is-invalid', 'is-valid');
+    }
+
+    function bindSanitizer(selector, regexp, errorMessage) {
+        document.querySelectorAll(selector).forEach(function(el) {
+            el.addEventListener('input', function() {
+                var original = this.value;
+                this.value = original.replace(regexp, '');
+                if (original !== this.value) {
+                    msg(this, errorMessage, false);
+                } else if (this.value) {
+                    limpiarMsg(this);
+                }
+            });
+        });
+    }
+
+    bindSanitizer('[data-only-letters]', /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, 'Solo se permiten letras');
+    bindSanitizer('[data-only-digits]', /\D/g, 'Solo se permiten numeros');
+
+    function checkUnico(url, field) {
+        if (controller[field]) controller[field].abort();
+        var ac = new AbortController();
+        controller[field] = ac;
+        fetch(url, { signal: ac.signal })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (!d) { limpiarMsg(document.querySelector('[name="' + field + '"]')); return; }
+                var el = document.querySelector('[name="' + field + '"]');
+                if (!el) return;
+                if (field === 'logeo') {
+                    msg(el, d.existe ? 'El usuario ya existe' : 'Usuario disponible', !d.existe);
+                } else if (field === 'dni') {
+                    msg(el, d.existe ? 'El DNI ya esta registrado' : 'DNI disponible', !d.existe);
+                } else if (field === 'correo') {
+                    msg(el, d.existe ? 'El correo ya esta registrado' : 'Correo disponible', !d.existe);
+                }
+            })
+            .catch(function(e) {
+                if (e.name === 'AbortError') return;
+                var el = document.querySelector('[name="' + field + '"]');
+                if (el) limpiarMsg(el);
+            });
+    }
+
+    var logeo = document.querySelector('[name="logeo"]');
+    if (logeo) {
+        logeo.addEventListener('input', function() {
+            var v = this.value.trim();
+            if (v.length === 0) { limpiarMsg(this); return; }
+            if (!/^[a-zA-Z0-9]{4,7}$/.test(v)) {
+                msg(this, 'Debe tener entre 4 y 7 caracteres (solo letras y numeros)', false);
+                return;
+            }
+            msg(this, 'Verificando...', true);
+            checkUnico('/api/validar/usuario?logeo=' + encodeURIComponent(v), 'logeo');
+        });
+    }
+
+    var clave = document.querySelector('[name="clave"]');
+    if (clave) {
+        clave.addEventListener('input', function() {
+            var v = this.value;
+            if (v.length === 0) { limpiarMsg(this); return; }
+            msg(this, v.length < 8 ? 'Debe tener al menos 8 caracteres' : 'Clave segura', v.length >= 8);
+        });
+    }
+
+    var dni = document.querySelector('[name="dni"]');
+    if (dni) {
+        dni.addEventListener('input', function() {
+            var original = this.value;
+            this.value = original.replace(/\D/g, '');
+            if (original !== this.value) {
+                msg(this, 'El DNI debe contener solo numeros', false);
+                return;
+            }
+            var v = this.value.trim();
+            if (v.length === 0) { limpiarMsg(this); return; }
+            if (!/^\d{8}$/.test(v)) {
+                msg(this, 'Debe tener 8 digitos', false);
+                return;
+            }
+            msg(this, 'Verificando...', true);
+            var url = '/api/validar/dni?dni=' + encodeURIComponent(v);
+            if (personaId) url += '&excluir=' + personaId;
+            checkUnico(url, 'dni');
+        });
+    }
+
+    var correo = document.querySelector('[name="correo"]');
+    if (correo) {
+        correo.addEventListener('input', function() {
+            var v = this.value.trim();
+            if (v.length < 5 || !v.includes('@')) { limpiarMsg(this); return; }
+            msg(this, 'Verificando...', true);
+            var url = '/api/validar/correo?correo=' + encodeURIComponent(v);
+            if (personaId) url += '&excluir=' + personaId;
+            checkUnico(url, 'correo');
+        });
+    }
+
+    var fechnac = document.querySelector('[name="fechnac"]');
+    if (fechnac) {
+        function fechaLocal(date) {
+            var y = date.getFullYear();
+            var m = String(date.getMonth() + 1).padStart(2, '0');
+            var d = String(date.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + d;
+        }
+        var hoy = new Date();
+        var hoyLocal = fechaLocal(hoy);
+        fechnac.setAttribute('max', hoyLocal);
+        function validarFechaNacimiento() {
+            var v = fechnac.value;
+            if (!v) { limpiarMsg(fechnac); return; }
+            msg(fechnac, v > hoyLocal ? 'La fecha no puede ser futura' : 'Fecha verificada', v <= hoyLocal);
+        }
+        if (window.flatpickr) {
+            flatpickr(fechnac, {
+                locale: flatpickr.l10ns.es,
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                maxDate: hoyLocal,
+                disableMobile: true,
+                allowInput: false,
+                onChange: validarFechaNacimiento,
+                onValueUpdate: validarFechaNacimiento
+            });
+        }
+        fechnac.addEventListener('change', validarFechaNacimiento);
+    }
+})();
+</script>
 </body>
 </html>

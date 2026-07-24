@@ -9,11 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.dto.RegistroDTO;
 import com.example.demo.model.Distrito;
 import com.example.demo.model.Persona;
-import com.example.demo.model.TipoAcceso;
+import com.example.demo.model.TipoUsuario;
 import com.example.demo.model.Usuario;
 import com.example.demo.repository.DistritoRepository;
 import com.example.demo.repository.PersonaRepository;
-import com.example.demo.repository.TipoAccesoRepository;
+import com.example.demo.repository.TipoUsuarioRepository;
 import com.example.demo.repository.UsuarioRepository;
 
 @Service
@@ -21,20 +21,27 @@ public class RegistroService {
 
 	private final PersonaRepository personaRepository;
 	private final UsuarioRepository usuarioRepository;
-	private final TipoAccesoRepository tipoAccesoRepository;
+	private final TipoUsuarioRepository tipoUsuarioRepository;
 	private final DistritoRepository distritoRepository;
+	private final ClienteService clienteService;
 	private final PasswordEncoder passwordEncoder;
 
 	public RegistroService(PersonaRepository personaRepository,
 			UsuarioRepository usuarioRepository,
-			TipoAccesoRepository tipoAccesoRepository,
+			TipoUsuarioRepository tipoUsuarioRepository,
 			DistritoRepository distritoRepository,
+			ClienteService clienteService,
 			PasswordEncoder passwordEncoder) {
 		this.personaRepository = personaRepository;
 		this.usuarioRepository = usuarioRepository;
-		this.tipoAccesoRepository = tipoAccesoRepository;
+		this.tipoUsuarioRepository = tipoUsuarioRepository;
 		this.distritoRepository = distritoRepository;
+		this.clienteService = clienteService;
 		this.passwordEncoder = passwordEncoder;
+	}
+
+	private TipoUsuario obtenerTipoUsuarioPorDefecto() {
+		return tipoUsuarioRepository.findFirstByNomtipoAccesoIgnoreCase("Usuario").orElse(null);
 	}
 
 	/**
@@ -51,14 +58,10 @@ public class RegistroService {
 		persona.setApeMaterno(dto.getApeMaterno());
 		persona.setDni(dto.getDni());
 		persona.setFechnac(dto.getFechnac());
-		persona.setGenero(dto.getGenero());
 		persona.setDireccion(dto.getDireccion());
 		persona.setCelular(dto.getCelular());
 		persona.setCorreo(dto.getCorreo());
 		persona.setEstCivil(dto.getEstCivil());
-		persona.setUsucre(dto.getLogeo());
-		persona.setPccre("PC_REG");
-		persona.setFeccre(LocalDateTime.now());
 		persona.setEstado("1");
 
 		if (dto.getIddistrito() != null) {
@@ -67,25 +70,24 @@ public class RegistroService {
 		}
 
 		persona = personaRepository.save(persona);
+		clienteService.asegurarClienteActivoPorPersona(persona);
 
 		// 2) Usuario con clave hasheada directamente en USUARIO.CLAVE
 		Usuario usuario = new Usuario();
 		usuario.setIdempleado(null); // registro publico sin empleado
+		usuario.setPersona(persona);
 		usuario.setLogeo(dto.getLogeo());
 		usuario.setClave(passwordEncoder.encode(dto.getClave()));
-		usuario.setUsucre(dto.getLogeo());
-		usuario.setPccre("PC_REG");
-		usuario.setFeccre(LocalDateTime.now());
 		usuario.setEstado("1");
 		usuario.setTokens(50); // tokens iniciales
 		usuario.setUltimaRecargaTokens(LocalDateTime.now());
 
 		if (dto.getIdtipoAcceso() != null) {
-			TipoAcceso tipoAcceso = tipoAccesoRepository.findById(dto.getIdtipoAcceso()).orElse(null);
-			usuario.setTipoAcceso(tipoAcceso);
+			TipoUsuario tipoUsuario = tipoUsuarioRepository.findById(dto.getIdtipoAcceso()).orElse(null);
+			usuario.setTipoAcceso(tipoUsuario);
 		} else {
-			// Si no especifica tipo, asignar "Usuario" por defecto (id 6)
-			TipoAcceso usuarioAcceso = tipoAccesoRepository.findById(6).orElse(null);
+			// Evita depender de IDs fijos al migrar entre bases.
+			TipoUsuario usuarioAcceso = obtenerTipoUsuarioPorDefecto();
 			usuario.setTipoAcceso(usuarioAcceso);
 		}
 
@@ -94,7 +96,7 @@ public class RegistroService {
 
 	/** Verifica si el nombre de usuario ya existe. */
 	public boolean existeLogeo(String logeo) {
-		return usuarioRepository.existsByLogeo(logeo);
+		return usuarioRepository.existsByLogeoIgnoreCase(logeo);
 	}
 
 	/** Verifica si el DNI ya esta registrado. */

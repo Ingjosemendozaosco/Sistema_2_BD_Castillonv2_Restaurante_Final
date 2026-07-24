@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<th:block th:fragment="notificaciones">
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index: 9999"></div>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            var msgs = [];
+            var exito = /*[[${msgExito}]]*/ null;
+            var error = /*[[${msgError}]]*/ null;
+            var info = /*[[${msgInfo}]]*/ null;
+            if (exito) msgs.push({ text: exito, type: 'success', icon: 'check-circle' });
+            if (error) msgs.push({ text: error, type: 'danger', icon: 'exclamation-triangle' });
+            if (info) msgs.push({ text: info, type: 'info', icon: 'info-circle' });
+            msgs.forEach(function(m) {
+                var c = document.getElementById('toastContainer');
+                if (!c) return;
+                var el = document.createElement('div');
+                el.className = 'toast align-items-center text-bg-' + m.type + ' border-0';
+                el.setAttribute('role', 'alert');
+                el.setAttribute('aria-live', 'assertive');
+                el.setAttribute('aria-atomic', 'true');
+                el.innerHTML = '<div class="d-flex"><div class="toast-body"><i class="bi bi-' + m.icon + ' me-1"></i>' + m.text + '</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+                c.appendChild(el);
+                new bootstrap.Toast(el, { autohide: true, delay: 5000 }).show();
+            });
+        })();
+        /*]]>*/
+    </script>
+</th:block>
+
+<th:block th:fragment="prevenirDoubleSubmit">
+    <script>
+        (function() {
+            document.querySelectorAll('form').forEach(function(f) {
+                f.addEventListener('submit', function() {
+                    var btn = f.querySelector('button[type="submit"]');
+                    if (btn) btn.disabled = true;
+                });
+            });
+        })();
+    </script>
+</th:block>
+</html>
